@@ -1,3 +1,7 @@
+<script>
+	import { personEntity, jsonLdScript } from '$lib/seo/person.js';
+</script>
+
 <svelte:head>
 	<title>Resume - Alex Sheppert</title>
 	<meta name="description" content="Resume of Alex Sheppert, DO/PhD/MBA — internal medicine physician, AI researcher, and healthcare technology founder." />
@@ -7,7 +11,7 @@
 	<meta property="og:url" content="https://www.alexsheppert.com/resume" />
 	<meta name="twitter:title" content="Resume - Alex Sheppert" />
 	<meta name="twitter:description" content="Resume of Alex Sheppert, DO/PhD/MBA — internal medicine physician, AI researcher, and healthcare technology founder." />
-	{@html `<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"Alex Sheppert","honorificSuffix":"DO, PhD, MBA","jobTitle":"Internal Medicine Resident Physician; Founder & CTO, Matic Inside","url":"https://www.alexsheppert.com/resume","image":"https://www.alexsheppert.com/assets/img/headshot.jpg","worksFor":{"@type":"Organization","name":"Matic Inside","url":"https://maticinside.ai/"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Noorda College of Osteopathic Medicine"},{"@type":"CollegeOrUniversity","name":"Capitol Technology University"},{"@type":"CollegeOrUniversity","name":"Utah Valley University"},{"@type":"CollegeOrUniversity","name":"Brigham Young University"}],"sameAs":["https://www.linkedin.com/in/alex-sheppert","https://x.com/alexsheppert","https://councils.forbes.com/profile/Alexander-Sheppert-Founder-CTO-Resident-Internal-Medicine-Physician-Matic/7a750b68-cbe0-4865-b09a-84f88eb026cd"]}})}<\/script>`}
+	{@html jsonLdScript({ '@context': 'https://schema.org', '@type': 'ProfilePage', url: 'https://www.alexsheppert.com/resume', mainEntity: personEntity })}
 </svelte:head>
 
 <!-- ======= Header ======= -->

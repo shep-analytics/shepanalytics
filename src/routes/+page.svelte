@@ -1,5 +1,6 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
+	import { person, jsonLdScript } from '$lib/seo/person.js';
 
 	let typedInstance = null;
 	let typedInitTimer = null;
@@ -159,7 +160,7 @@
 	<meta property="og:url" content="https://www.alexsheppert.com/" />
 	<meta name="twitter:title" content="Alex Sheppert - DO, PhD, MBA" />
 	<meta name="twitter:description" content="Alex Sheppert, DO/PhD/MBA — physician-engineer building AI for healthcare. Portfolio, writing, and resume." />
-	{@html `<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"Person","name":"Alex Sheppert","honorificSuffix":"DO, PhD, MBA","jobTitle":"Physician-Engineer","url":"https://www.alexsheppert.com","image":"https://www.alexsheppert.com/assets/img/headshot.jpg","worksFor":{"@type":"Organization","name":"Matic Inside"},"sameAs":["https://x.com/alexsheppert","https://www.linkedin.com/in/alex-sheppert","https://github.com/shep-analytics"]})}<\/script>`}
+	{@html jsonLdScript(person)}
 </svelte:head>
 
 <!-- ======= Header ======= -->
