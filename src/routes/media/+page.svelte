@@ -17,7 +17,7 @@
 			<h1 class="text-light"><a href="/">Alex Sheppert, DO, PhD, MBA</a></h1>
 			<div class="social-links mt-3 text-center">
 				<a href="https://x.com/alexsheppert" class="twitter" aria-label="X (Twitter)"><i class="bx bxl-twitter" aria-hidden="true"></i></a>
-				<a href="https://www.linkedin.com/in/alex-sheppert" class="linkedin" aria-label="LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
+				<a href="https://www.linkedin.com/in/alexander-sheppert-do-phd-mba-0b42571b8" class="linkedin" aria-label="LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
 				<a href="https://github.com/shep-analytics" class="github" aria-label="GitHub"><i class="bx bxl-github" aria-hidden="true"></i></a>
 			</div>
 		</div>
@@ -90,7 +90,7 @@
 				<ul class="media-links">
 					<li><a href="/assets/img/headshot.jpg" target="_blank" rel="noopener noreferrer">Headshot</a> — high-res headshot available on request</li>
 					<li><a href="/resume">Full CV</a></li>
-					<li><a href="https://www.linkedin.com/in/alex-sheppert" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+					<li><a href="https://www.linkedin.com/in/alexander-sheppert-do-phd-mba-0b42571b8" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
 					<li><a href="https://x.com/alexsheppert" target="_blank" rel="noopener noreferrer">X (@alexsheppert)</a></li>
 					<li><a href="https://councils.forbes.com/profile/Alexander-Sheppert-Founder-CTO-Resident-Internal-Medicine-Physician-Matic/7a750b68-cbe0-4865-b09a-84f88eb026cd" target="_blank" rel="noopener noreferrer">Forbes Technology Council profile</a></li>
 				</ul>

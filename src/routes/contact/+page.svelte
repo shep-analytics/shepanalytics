@@ -17,7 +17,7 @@
 			<h1 class="text-light"><a href="/">Alex Sheppert, DO, PhD, MBA</a></h1>
 			<div class="social-links mt-3 text-center">
 				<a href="https://x.com/alexsheppert" class="twitter" aria-label="X (Twitter)"><i class="bx bxl-twitter" aria-hidden="true"></i></a>
-				<a href="https://www.linkedin.com/in/alex-sheppert" class="linkedin" aria-label="LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
+				<a href="https://www.linkedin.com/in/alexander-sheppert-do-phd-mba-0b42571b8" class="linkedin" aria-label="LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
 				<a href="https://github.com/shep-analytics" class="github" aria-label="GitHub"><i class="bx bxl-github" aria-hidden="true"></i></a>
 			</div>
 		</div>
@@ -142,7 +142,7 @@
 						<i class="bx bxl-twitter"></i>
 						<span>@alexsheppert</span>
 					</a>
-					<a href="https://www.linkedin.com/in/alex-sheppert" target="_blank" rel="noopener noreferrer" class="contact-social__link">
+					<a href="https://www.linkedin.com/in/alexander-sheppert-do-phd-mba-0b42571b8" target="_blank" rel="noopener noreferrer" class="contact-social__link">
 						<i class="bx bxl-linkedin"></i>
 						<span>LinkedIn</span>
 					</a>
