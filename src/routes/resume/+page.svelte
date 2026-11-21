@@ -158,6 +158,7 @@
 						<h4>Patents</h4>
 						<ul>
 							<li><a href="https://patents.google.com/patent/US20260057887A1/">"System and Method Using Speech-to-Text Artificial Intelligence to Transcribe a Doctor-Patient Interaction Into a Text Form,"</a> Application #19/372,012, 2026 (patent pending)</li>
+							<li><a href="https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12659181-20260616.html">"Method and process for the secure external validation of blockchain addresses using a computer program,"</a> Patent #12,659,181, June 16, 2026</li>
 							<li><a href="https://patents.google.com/patent/US11875339B1/">"Method and apparatus for collecting and distributing secured data,"</a> Patent #11875339, 2024</li>
 						</ul>
 					</div>
@@ -204,6 +205,7 @@
 					<div class="resume-item">
 						<h4>Invited Talks & Presentations</h4>
 						<ul>
+							<li><a href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8">"Unlocking athenahealth APIs to Power AI-Native Care,"</a> athenahealth Thrive (with M. Jordon Brooks, Catalyst Health Group), 2026</li>
 							<li><a href="https://ce.bswhealth.com/2026julianwells#group-tabs-node-course-default2">"AI in Medicine,"</a> Julian Wells Lectureship, Baylor University Medical Center, June 2026</li>
 							<li><a href="https://www.facebook.com/MaticInsideAI/photos/alex-sheppert-returned-to-the-noorda-college-of-osteopathic-medicine-campus-foll/863685466742846/">"AI in Medicine,"</a> Monthly Research Lecture Series, <a href="https://noorda.edu/">Noorda College of Osteopathic Medicine</a>, April 2026</li>
 						</ul>
@@ -225,6 +227,15 @@
 					</div>
 
 					<h3 class="resume-title">Honors &amp; Activities</h3>
+
+					<div class="resume-item">
+						<h4>Professional Honors</h4>
+						<ul>
+							<li><a href="https://klasresearch.com/report/2026-klas-emerging-solutions-top-20/4057">2026 KLAS Emerging Solutions Top 20</a>, Improve Clinician Experience category — Matic Inside; accepted the award at HLTH USA, November 2026 (<a href="https://maticinside.ai/blog/built-around-the-physician-matic-named-to-the-2026-klas-emerging-solutions-top-20/">announcement</a>)</li>
+							<li><a href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/">Emerging Leader, D CEO 2027 Dallas 500</a></li>
+							<li><a href="https://www.dmagazine.com/business-economy/2026/10/finalists-announced-d-ceos-innovation-awards-2027/">Finalist, Emerging Leader of the Year, D CEO 2027 Innovation Awards</a></li>
+						</ul>
+					</div>
 
 					<div class="resume-item">
 						<h4>Chess</h4>

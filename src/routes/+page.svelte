@@ -254,6 +254,36 @@
       </div>
     </section><!-- End About Section -->
 
+    <!-- ======= Recognition Section ======= -->
+    <section id="recognition" class="recognition">
+      <div class="container">
+
+        <div class="section-title">
+          <h2>Recent Recognition</h2>
+        </div>
+
+        <div class="row align-items-center">
+          <div class="col-lg-5" data-aos="fade-right">
+            <img src="/assets/img/klas-hlth-2026-close.jpg" class="img-fluid recognition__photo" alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award" width="1600" height="1200" loading="lazy" decoding="async">
+          </div>
+          <div class="col-lg-7 pt-4 pt-lg-0 content" data-aos="fade-left">
+            <h3>2026 KLAS Emerging Solutions Top 20</h3>
+            <p>
+              <a href="https://maticinside.ai/">Matic Inside</a> was named to the 2026 KLAS Emerging Solutions Top 20 in the Improve Clinician Experience category. I accepted the award on the Insights Stage at HLTH USA in November 2026.
+            </p>
+            <p>
+              I was also named an Emerging Leader on D CEO's 2027 Dallas 500.
+            </p>
+            <p class="recognition__links">
+              <a href="https://maticinside.ai/blog/built-around-the-physician-matic-named-to-the-2026-klas-emerging-solutions-top-20/" target="_blank" rel="noopener noreferrer">Read the announcement <i class="bi bi-arrow-right"></i></a>
+              <a href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/" target="_blank" rel="noopener noreferrer">Dallas 500 <i class="bi bi-arrow-right"></i></a>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Recognition Section -->
+
 
 
     <!-- ======= Blog Section ======= -->

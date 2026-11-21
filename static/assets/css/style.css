@@ -440,6 +440,44 @@ section {
 }
 
 /*--------------------------------------------------------------
+# Recognition
+--------------------------------------------------------------*/
+.recognition {
+  padding-top: 0;
+}
+
+.recognition__photo {
+  border-radius: 10px;
+  box-shadow: 0 5px 25px rgba(4, 11, 20, 0.08);
+}
+
+.recognition .content h3 {
+  font-weight: 700;
+  font-size: 24px;
+  color: #173b6c;
+}
+
+.recognition .content p {
+  line-height: 1.75;
+}
+
+.recognition__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 0;
+}
+
+.recognition__links a {
+  font-weight: 600;
+  color: #149ddd;
+}
+
+.recognition__links a:hover {
+  color: #050d18;
+}
+
+/*--------------------------------------------------------------
 # Facts
 --------------------------------------------------------------*/
 .facts {
@@ -553,6 +591,21 @@ section {
 
 .media-links a {
   font-weight: 600;
+}
+
+.press-photo {
+  margin: 0;
+  max-width: 720px;
+}
+
+.press-photo img {
+  border-radius: 8px;
+}
+
+.press-photo figcaption {
+  font-size: 14px;
+  color: #6c757d;
+  margin-top: 10px;
 }
 
 /*--------------------------------------------------------------
