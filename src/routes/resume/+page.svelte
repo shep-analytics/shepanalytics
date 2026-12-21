@@ -48,7 +48,7 @@
 </svelte:head>
 
 <main id="main">
-	<header class="wrap page-head">
+	<header class="wrap page-head resume-head">
 		<div class="page-head__grid">
 			<h1 class="page-title rv-rise" use:reveal>Resume</h1>
 			<p class="page-lede">Professional experience in medicine, technology, and research</p>
@@ -202,71 +202,59 @@
 			</div>
 			<div class="chapter-body">
 				<div class="rows">
-					<div class="row">
-						<h3 class="row-date">Patents</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://patents.google.com/patent/US20260057887A1/">"System and Method Using Speech-to-Text Artificial Intelligence to Transcribe a Doctor-Patient Interaction Into a Text Form,"</a> Application #19/372,012, 2026 (patent pending)</li>
-								<li><a href="https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12659181-20260616.html">"Method and process for the secure external validation of blockchain addresses using a computer program,"</a> Patent #12,659,181, June 16, 2026</li>
-								<li><a href="https://patents.google.com/patent/US11875339B1/">"Method and apparatus for collecting and distributing secured data,"</a> Patent #11875339, 2024</li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Patents</h3>
+						<ul class="cite-list">
+							<li><a href="https://patents.google.com/patent/US20260057887A1/">"System and Method Using Speech-to-Text Artificial Intelligence to Transcribe a Doctor-Patient Interaction Into a Text Form,"</a> Application #19/372,012, 2026 (patent pending)</li>
+							<li><a href="https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12659181-20260616.html">"Method and process for the secure external validation of blockchain addresses using a computer program,"</a> Patent #12,659,181, June 16, 2026</li>
+							<li><a href="https://patents.google.com/patent/US11875339B1/">"Method and apparatus for collecting and distributing secured data,"</a> Patent #11875339, 2024</li>
+						</ul>
 					</div>
 
-					<div class="row">
-						<h3 class="row-date">Book</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://www.amazon.com/Science-Getting-Shape-Alexander-Sheppert/dp/B0BXNKDK9Y">"The Science of Getting in Shape,"</a> ISBN: 9798370618079, 2023</li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Book</h3>
+						<ul class="cite-list">
+							<li><a href="https://www.amazon.com/Science-Getting-Shape-Alexander-Sheppert/dp/B0BXNKDK9Y">"The Science of Getting in Shape,"</a> ISBN: 9798370618079, 2023</li>
+						</ul>
 					</div>
 
-					<div class="row">
-						<h3 class="row-date">Peer Reviewed Articles</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://journalofhealthcarefinance.com/index.php/jhf/article/view/301">"Bidirectional AI in Claims and Documentation: Co-evolution, Denial Inflation, and the Case for Transparency,"</a> Journal of Healthcare Finance (Commentary), Vol 50, Issue 1, Fall 2026</li>
-								<li><a href="https://doi.org/10.1093/jamia/ocag069">"Reasoning or reciting? A temporal contamination audit of large language models in clinical medicine,"</a> Journal of the American Medical Informatics Association (JAMIA), 2026</li>
-								<li><a href="https://doi.org/10.1016/j.ijmedinf.2026.106550">"Large language models exhibit greater diagnostic anchoring than physicians in a forced-choice vignette study,"</a> International Journal of Medical Informatics, Vol 219, 2026</li>
-								<li><a href="https://doi.org/10.7759/cureus.111172">"Rethinking Serotonin in Depression: Toward a Modern Clinical Framework,"</a> Cureus Journal of Medical Science (Editorial), 2026</li>
-								<li><a href="https://doi.org/10.3389/frai.2026.1794271">"Techniques for mitigating overfitting in machine learning: a comprehensive review, taxonomy, and practical guide,"</a> Frontiers in Artificial Intelligence, Vol 9, 2026</li>
-								<li><a href="https://doi.org/10.3390/jrfm19010060">"The GT-Score: A Robust Objective Function for Reducing Overfitting in Data-Driven Trading Strategies,"</a> Journal of Risk and Financial Management, Vol 19, Issue 1, January 2026</li>
-								<li><a href="https://doi.org/10.1021/acs.jpca.3c03389">"Structural analysis of non-native peptide-based catalysts using 2D NMR-guided MD simulations,"</a> The Journal of Physical Chemistry A, Vol 127, 2023</li>
-								<li><a href="https://doi.org/10.3389/fmed.2024.1452465">"Effectiveness of osteopathic craniosacral techniques: a meta-analysis,"</a> Frontiers in Medicine, 2024</li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Peer-Reviewed Articles</h3>
+						<ul class="cite-list">
+							<li><a href="https://journalofhealthcarefinance.com/index.php/jhf/article/view/301">"Bidirectional AI in Claims and Documentation: Co-evolution, Denial Inflation, and the Case for Transparency,"</a> Journal of Healthcare Finance (Commentary), Vol 50, Issue 1, Fall 2026</li>
+							<li><a href="https://doi.org/10.1093/jamia/ocag069">"Reasoning or reciting? A temporal contamination audit of large language models in clinical medicine,"</a> Journal of the American Medical Informatics Association (JAMIA), 2026</li>
+							<li><a href="https://doi.org/10.1016/j.ijmedinf.2026.106550">"Large language models exhibit greater diagnostic anchoring than physicians in a forced-choice vignette study,"</a> International Journal of Medical Informatics, Vol 219, 2026</li>
+							<li><a href="https://doi.org/10.7759/cureus.111172">"Rethinking Serotonin in Depression: Toward a Modern Clinical Framework,"</a> Cureus Journal of Medical Science (Editorial), 2026</li>
+							<li><a href="https://doi.org/10.3389/frai.2026.1794271">"Techniques for mitigating overfitting in machine learning: a comprehensive review, taxonomy, and practical guide,"</a> Frontiers in Artificial Intelligence, Vol 9, 2026</li>
+							<li><a href="https://doi.org/10.3390/jrfm19010060">"The GT-Score: A Robust Objective Function for Reducing Overfitting in Data-Driven Trading Strategies,"</a> Journal of Risk and Financial Management, Vol 19, Issue 1, January 2026</li>
+							<li><a href="https://doi.org/10.1021/acs.jpca.3c03389">"Structural analysis of non-native peptide-based catalysts using 2D NMR-guided MD simulations,"</a> The Journal of Physical Chemistry A, Vol 127, 2023</li>
+							<li><a href="https://doi.org/10.3389/fmed.2024.1452465">"Effectiveness of osteopathic craniosacral techniques: a meta-analysis,"</a> Frontiers in Medicine, 2024</li>
+						</ul>
 					</div>
 
-					<div class="row">
-						<h3 class="row-date">Abstracts &amp; Posters</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li>"Prediction of migraine status from cervical radiographs using a machine learning model," Roseman Research Symposium 2023</li>
-								<li>"Ketamine vs etomidate as an induction agent in RSI in patients with COVID-19," AAEM Scientific Assembly 2024 (<a href="https://www.aaem.org/wp-content/uploads/2024/04/Poster-Listing-FINAL-LISTING.pdf">poster listing</a>)</li>
-								<li><a href="https://ecommons.roseman.edu/researchsymposium/2022/postergroup6/4/">"Number of active social media users as a predictor of HIPAA infringements,"</a> Roseman Research Symposium 2022</li>
-								<li>"A Case of Recurrent UTIs and Acute Appendicitis in a Patient with a History of Appendectomy," Noorda Research Symposium 2024</li>
-								<li>"Pigtail Catheter Retention in emergent thoracostomy: A Case Review," ACOS Annual Clinical Assembly 2022 (<a href="https://www.eventScribe.com/upload/planner/PDFs/2022ACAProgramBook_Digital_86.pdf">program book</a>)</li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Abstracts &amp; Posters</h3>
+						<ul class="cite-list">
+							<li>"Prediction of migraine status from cervical radiographs using a machine learning model," Roseman Research Symposium 2023</li>
+							<li>"Ketamine vs etomidate as an induction agent in RSI in patients with COVID-19," AAEM Scientific Assembly 2024 (<a href="https://www.aaem.org/wp-content/uploads/2024/04/Poster-Listing-FINAL-LISTING.pdf">poster listing</a>)</li>
+							<li><a href="https://ecommons.roseman.edu/researchsymposium/2022/postergroup6/4/">"Number of active social media users as a predictor of HIPAA infringements,"</a> Roseman Research Symposium 2022</li>
+							<li>"A Case of Recurrent UTIs and Acute Appendicitis in a Patient with a History of Appendectomy," Noorda Research Symposium 2024</li>
+							<li>"Pigtail Catheter Retention in emergent thoracostomy: A Case Review," ACOS Annual Clinical Assembly 2022 (<a href="https://www.eventScribe.com/upload/planner/PDFs/2022ACAProgramBook_Digital_86.pdf">program book</a>)</li>
+						</ul>
 					</div>
 
-					<div class="row">
-						<h3 class="row-date">Forbes Articles</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://www.forbes.com/councils/forbestechcouncil/2026/02/25/taste-the-most-valuable-skill-in-the-new-world-ai-economy/">"Taste: The Most Valuable Skill In The New World AI Economy,"</a> Forbes Technology Council, February 2026</li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Forbes Articles</h3>
+						<ul class="cite-list">
+							<li><a href="https://www.forbes.com/councils/forbestechcouncil/2026/02/25/taste-the-most-valuable-skill-in-the-new-world-ai-economy/">"Taste: The Most Valuable Skill In The New World AI Economy,"</a> Forbes Technology Council, February 2026</li>
+						</ul>
 					</div>
 
-					<div class="row">
-						<h3 class="row-date">Other</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li>Reviewer for <a href="https://imjtm.org/">Intermountain Journal of Translational Medicine</a></li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Other</h3>
+						<ul class="cite-list">
+							<li>Reviewer for <a href="https://imjtm.org/">Intermountain Journal of Translational Medicine</a></li>
+						</ul>
 					</div>
 				</div>
 			</div>
@@ -282,15 +270,13 @@
 			</div>
 			<div class="chapter-body">
 				<div class="rows">
-					<div class="row">
-						<h3 class="row-date">Invited Talks &amp; Presentations</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8">"Unlocking athenahealth APIs to Power AI-Native Care,"</a> athenahealth Thrive (with M. Jordon Brooks, Catalyst Health Group), 2026</li>
-								<li><a href="https://ce.bswhealth.com/2026julianwells#group-tabs-node-course-default2">"AI in Medicine,"</a> Julian Wells Lectureship, Baylor University Medical Center, June 2026</li>
-								<li><a href="https://www.facebook.com/MaticInsideAI/photos/alex-sheppert-returned-to-the-noorda-college-of-osteopathic-medicine-campus-foll/863685466742846/">"AI in Medicine,"</a> Monthly Research Lecture Series, <a href="https://noorda.edu/">Noorda College of Osteopathic Medicine</a>, April 2026</li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Invited Talks &amp; Presentations</h3>
+						<ul class="cite-list">
+							<li><a href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8">"Unlocking athenahealth APIs to Power AI-Native Care,"</a> athenahealth Thrive (with M. Jordon Brooks, Catalyst Health Group), 2026</li>
+							<li><a href="https://ce.bswhealth.com/2026julianwells#group-tabs-node-course-default2">"AI in Medicine,"</a> Julian Wells Lectureship, Baylor University Medical Center, June 2026</li>
+							<li><a href="https://www.facebook.com/MaticInsideAI/photos/alex-sheppert-returned-to-the-noorda-college-of-osteopathic-medicine-campus-foll/863685466742846/">"AI in Medicine,"</a> Monthly Research Lecture Series, <a href="https://noorda.edu/">Noorda College of Osteopathic Medicine</a>, April 2026</li>
+						</ul>
 					</div>
 				</div>
 			</div>
@@ -327,24 +313,20 @@
 			</div>
 			<div class="chapter-body">
 				<div class="rows">
-					<div class="row">
-						<h3 class="row-date">Professional Honors</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://klasresearch.com/report/2026-klas-emerging-solutions-top-20/4057">2026 KLAS Emerging Solutions Top 20</a>, Improve Clinician Experience category — Matic Inside; accepted the award at HLTH USA, November 2026 (<a href="https://maticinside.ai/blog/built-around-the-physician-matic-named-to-the-2026-klas-emerging-solutions-top-20/">announcement</a>)</li>
-								<li><a href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/">Emerging Leader, D CEO 2027 Dallas 500</a></li>
-								<li><a href="https://www.dmagazine.com/business-economy/2026/10/finalists-announced-d-ceos-innovation-awards-2027/">Finalist, Emerging Leader of the Year, D CEO 2027 Innovation Awards</a></li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Professional Honors</h3>
+						<ul class="cite-list">
+							<li><a href="https://klasresearch.com/report/2026-klas-emerging-solutions-top-20/4057">2026 KLAS Emerging Solutions Top 20</a>, Improve Clinician Experience category — Matic Inside; accepted the award at HLTH USA, November 2026 (<a href="https://maticinside.ai/blog/built-around-the-physician-matic-named-to-the-2026-klas-emerging-solutions-top-20/">announcement</a>)</li>
+							<li><a href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/">Emerging Leader, D CEO 2027 Dallas 500</a></li>
+							<li><a href="https://www.dmagazine.com/business-economy/2026/10/finalists-announced-d-ceos-innovation-awards-2027/">Finalist, Emerging Leader of the Year, D CEO 2027 Innovation Awards</a></li>
+						</ul>
 					</div>
 
-					<div class="row">
-						<h3 class="row-date">Chess</h3>
-						<div class="row-main">
-							<ul class="cite-list">
-								<li><a href="https://worldchess.com/profile/879467">Recognized chess title — Arena Candidate Master, FIDE Online Arena</a></li>
-							</ul>
-						</div>
+					<div class="group">
+						<h3 class="group-head">Chess</h3>
+						<ul class="cite-list">
+							<li><a href="https://worldchess.com/profile/879467">Recognized chess title — Arena Candidate Master, FIDE Online Arena</a></li>
+						</ul>
 					</div>
 				</div>
 			</div>
@@ -352,7 +334,7 @@
 	</section>
 
 	<!-- ======= Research Focus ======= -->
-	<section class="chapter wrap" id="research">
+	<section class="chapter chapter--wide wrap" id="research">
 		<hr class="rule rv-rule" use:reveal />
 		<div class="chapter-grid">
 			<div class="chapter-aside">
@@ -360,7 +342,7 @@
 				<p class="chapter-note">What I'm actively working on and thinking about</p>
 			</div>
 			<div class="chapter-body">
-				<div class="ledger">
+				<div class="ledger ledger--three">
 					<div class="ledger-item">
 						<h3 class="ledger-title">ML Generalization</h3>
 						<p>My PhD dissertation focused on overfitting in machine learning. I originally worked in the financial sector, publishing in math and economics journals on ML and finance. I'm continuing this work in healthcare, where overfitting on training data and poor generalization to real clinical populations remains a major unsolved problem.</p>
@@ -482,9 +464,27 @@
 </main>
 
 <style>
+	.resume-head {
+		padding-top: clamp(40px, 5vw, 72px);
+	}
+
+	/* Title, subtitle and Print share one row and one baseline. */
+	.resume-head .page-head__grid {
+		align-items: last baseline;
+		padding-bottom: clamp(22px, 2.2vw, 32px);
+	}
+
+	.resume-head .page-title {
+		grid-column: 1 / span 6;
+	}
+
+	.resume-head .page-lede {
+		grid-column: 7 / span 4;
+	}
+
 	.head-actions {
-		grid-column: 8 / -1;
-		margin-top: 20px;
+		grid-column: 11 / -1;
+		justify-self: end;
 	}
 
 	/* Sticky section jump bar */
@@ -530,41 +530,134 @@
 		border-bottom-color: var(--accent);
 	}
 
+	/* A tighter chapter rhythm than the other inner pages: this one is long. */
+	.chapter {
+		padding-block: clamp(28px, 2.9vw, 42px);
+	}
+
+	.chapter-grid {
+		padding-top: clamp(18px, 1.7vw, 24px);
+	}
+
+	.ledger-item {
+		padding-block: clamp(20px, 1.9vw, 26px) clamp(22px, 2vw, 28px);
+	}
+
+	.chapter + .chapter {
+		padding-top: 0;
+	}
+
 	.chapter[id] {
 		scroll-margin-top: calc(var(--nav-h) + 64px);
 	}
 
-	/* Group-name column in undated rows renders as the date column */
-	h3.row-date {
+	.chapter-aside {
+		grid-column: 1 / span 3;
+	}
+
+	.chapter-body {
+		grid-column: 4 / -1;
+		line-height: 1.52;
+	}
+
+	.chapter--wide .chapter-aside,
+	.chapter--wide .chapter-body {
+		grid-column: 1 / -1;
+	}
+
+	.chapter--wide .chapter-note {
+		max-width: none;
+	}
+
+	.rows > :global(* + *) {
+		margin-top: clamp(16px, 1.3vw, 18px);
+		padding-top: clamp(16px, 1.3vw, 18px);
+	}
+
+	/* Dense reference text: links carry a muted hairline, cobalt on hover. */
+	.chapter-body a:not(.tlink) {
+		text-decoration-color: rgba(18, 21, 25, 0.22);
+	}
+
+	.chapter-body a:not(.tlink):hover {
+		text-decoration-color: var(--accent);
+	}
+
+	.row-title a {
+		text-decoration-line: none;
+	}
+
+	.row-title a:hover {
+		text-decoration-line: underline;
+	}
+
+	/* Undated groups: a full-width subheader over full-width citation rows. */
+	.rows > .group + .group {
+		margin-top: clamp(22px, 2vw, 28px);
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	.group-head {
+		padding-bottom: 8px;
+		color: var(--ink);
 		font-family: var(--body);
+		font-size: 0.95rem;
+		font-weight: 600;
 		letter-spacing: 0;
-		text-wrap: wrap;
+		line-height: 1.4;
 	}
 
-	/* Citation lists use hairlines, not dash markers */
-	.row-main > .cite-list {
-		margin-top: 0;
-	}
-
-	.row-main > .cite-list > li {
-		padding-left: 0;
+	.group .cite-list > li,
+	.group .cite-list > li:first-child {
+		padding-block: 8px;
+		border-top: 1px solid var(--rule);
+		line-height: 1.46;
 		overflow-wrap: anywhere;
 	}
 
-	.row-main > .cite-list > li + li {
-		margin-top: 0;
-	}
-
-	.row-main > .cite-list > li::before {
-		content: none;
+	.group .cite-list > li:last-child {
+		padding-bottom: 0;
 	}
 
 	.row-main {
 		overflow-wrap: anywhere;
 	}
 
+	/* Three research threads, three columns: no empty fourth cell. */
+	@media (min-width: 1000px) {
+		.ledger--three {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.ledger--three .ledger-item {
+			padding-inline: 0 clamp(18px, 2.2vw, 32px);
+			border-left: 0;
+		}
+
+		.ledger--three .ledger-item + .ledger-item {
+			padding-left: clamp(18px, 2.2vw, 32px);
+			border-left: 1px solid var(--rule);
+		}
+
+		.ledger--three .ledger-item:last-child {
+			padding-right: 0;
+		}
+	}
+
+	@media (max-width: 999px) {
+		.ledger--three {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.ledger--three .ledger-item {
+			padding-inline: 0;
+			border-left: 0;
+		}
+	}
+
 	.cta {
-		margin-top: clamp(28px, 3vw, 40px);
+		margin-top: clamp(24px, 2.6vw, 34px);
 	}
 
 	.cta p {
@@ -572,7 +665,23 @@
 	}
 
 	@media (max-width: 859px) {
+		.resume-head .page-title {
+			grid-column: 1 / span 8;
+			grid-row: 1;
+		}
+
 		.head-actions {
+			grid-column: 9 / -1;
+			grid-row: 1;
+		}
+
+		.resume-head .page-lede {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+
+		.chapter-aside,
+		.chapter-body {
 			grid-column: 1 / -1;
 		}
 	}
@@ -584,6 +693,7 @@
 		}
 
 		.row,
+		.group li,
 		.ledger-item {
 			break-inside: avoid;
 		}

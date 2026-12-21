@@ -25,15 +25,22 @@
 
 	// Atomic swap: one text node is replaced in place, so a complete phrase is
 	// on the baseline in every frame and the underline (painted by the same
-	// span) is always exactly as wide as the phrase. The new role settles from
-	// cobalt to ink while the kinetic field retunes on the same tick.
+	// span) is always exactly as wide as the phrase. The swap is marked by a
+	// cobalt wash that sweeps across the new phrase and recedes while the text
+	// settles from cobalt to ink; opacity is never touched. The kinetic field
+	// morphs to the role's geometry on the same tick.
+	const UNDERLINE = '100% 2.5px';
+	const rolePulse = [
+		{ offset: 0, color: '#1652e0', backgroundSize: `${UNDERLINE}, 0% 100%`, backgroundPosition: '0 100%, 0 0' },
+		{ offset: 0.4, color: '#1652e0', backgroundSize: `${UNDERLINE}, 100% 100%`, backgroundPosition: '0 100%, 0 0' },
+		{ offset: 0.401, color: '#1652e0', backgroundSize: `${UNDERLINE}, 100% 100%`, backgroundPosition: '0 100%, 100% 0' },
+		{ offset: 1, color: '#121519', backgroundSize: `${UNDERLINE}, 0% 100%`, backgroundPosition: '0 100%, 100% 0' }
+	];
+
 	function nextRole() {
 		roleIndex = (roleIndex + 1) % roles.length;
 		activeRole = roles[roleIndex];
-		roleEl?.animate?.([{ color: '#1652e0' }, { color: '#121519' }], {
-			duration: 760,
-			easing: 'cubic-bezier(0.22, 0.7, 0.16, 1)'
-		});
+		roleEl?.animate?.(rolePulse, { duration: 1150, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
 	}
 
 	function applyParallax() {
@@ -100,10 +107,10 @@
 				</p>
 
 				<div class="hero__actions">
-					<a href="/blog" class="btn">Blog</a>
+					<a href="/contact" class="btn btn--solid">Work with me</a>
 					<a href="/resume" class="btn">Resume</a>
-					<a href="/contact" class="btn">Work with me</a>
-					<a href="/patients" class="btn">For current patients</a>
+					<a href="/blog" class="btn">Writing</a>
+					<a href="/patients" class="hero__quiet">For current patients</a>
 				</div>
 			</div>
 		</div>
@@ -242,30 +249,38 @@
 		</div>
 
 		<div class="wrap honors">
-			<div class="ledger">
-				<article class="ledger-item rv-fade" use:reveal>
-					<p class="ledger-kicker ledger-kicker--oxide">D CEO · 2027 Dallas 500</p>
-					<h3 class="ledger-title">Emerging Leader, D&nbsp;CEO 2027 Dallas 500</h3>
-					<p>I was also named an Emerging Leader on D&nbsp;CEO's 2027 Dallas 500.</p>
+			<div class="honor-list">
+				<article class="honor rv-fade" use:reveal>
+					<p class="honor__kicker">D CEO · 2027 Dallas 500</p>
+					<div class="honor__main">
+						<h3 class="honor__title">Emerging Leader, D&nbsp;CEO 2027 Dallas 500</h3>
+						<p>I was also named an Emerging Leader on D&nbsp;CEO's 2027 Dallas 500.</p>
+					</div>
 					<a class="tlink tlink--out" href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/" target="_blank" rel="noopener noreferrer">Dallas 500</a>
 				</article>
 
-				<article class="ledger-item rv-fade" style="--rv-delay: 90ms" use:reveal>
-					<p class="ledger-kicker ledger-kicker--oxide">D CEO · Innovation Awards 2027</p>
-					<h3 class="ledger-title">Finalist, Emerging Leader of the Year, D&nbsp;CEO 2027 Innovation Awards</h3>
+				<article class="honor rv-fade" style="--rv-delay: 60ms" use:reveal>
+					<p class="honor__kicker">D CEO · Innovation Awards 2027</p>
+					<div class="honor__main">
+						<h3 class="honor__title">Finalist, Emerging Leader of the Year, D&nbsp;CEO 2027 Innovation Awards</h3>
+					</div>
 					<a class="tlink tlink--out" href="https://www.dmagazine.com/business-economy/2026/10/finalists-announced-d-ceos-innovation-awards-2027/" target="_blank" rel="noopener noreferrer">Finalists announcement</a>
 				</article>
 
-				<article class="ledger-item rv-fade" use:reveal>
-					<p class="ledger-kicker ledger-kicker--oxide">Invited talk · athenahealth Thrive 2026</p>
-					<h3 class="ledger-title">“Unlocking athenahealth APIs to Power AI-Native Care”</h3>
-					<p>athenahealth Thrive (with M. Jordon Brooks, Catalyst Health Group), 2026.</p>
+				<article class="honor rv-fade" style="--rv-delay: 120ms" use:reveal>
+					<p class="honor__kicker">Invited talk · athenahealth Thrive 2026</p>
+					<div class="honor__main">
+						<h3 class="honor__title">“Unlocking athenahealth APIs to Power AI-Native Care”</h3>
+						<p>athenahealth Thrive (with M. Jordon Brooks, Catalyst Health Group), 2026.</p>
+					</div>
 					<a class="tlink tlink--out" href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8" target="_blank" rel="noopener noreferrer">Thrive talk</a>
 				</article>
 
-				<article class="ledger-item rv-fade" style="--rv-delay: 90ms" use:reveal>
-					<p class="ledger-kicker ledger-kicker--oxide">U.S. Patent 12,659,181 · June 16, 2026</p>
-					<h3 class="ledger-title">“Method and process for the secure external validation of blockchain addresses using a computer program”</h3>
+				<article class="honor rv-fade" style="--rv-delay: 180ms" use:reveal>
+					<p class="honor__kicker">U.S. Patent 12,659,181 · June 16, 2026</p>
+					<div class="honor__main">
+						<h3 class="honor__title">“Method and process for the secure external validation of blockchain addresses using a computer program”</h3>
+					</div>
 					<a class="tlink tlink--out" href="https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12659181-20260616.html" target="_blank" rel="noopener noreferrer">USPTO Official Gazette</a>
 				</article>
 			</div>
@@ -342,16 +357,18 @@
 		min-width: 0;
 	}
 
-	/* The kinetic manifold: the upper third of the column, closed by a hairline. */
+	/* The kinetic manifold opens the column and runs straight into the identity
+	   block: one stone field, no divider between them. */
 	.hero__channel {
-		height: clamp(200px, 34svh, 300px);
-		border-bottom: 1px solid var(--rule);
+		height: clamp(220px, 27svh, 250px);
 	}
 
+	/* Centred under the manifold with a deeper floor, so the gap from the last
+	   contour to the name matches the gap from the actions to the fold. */
 	.hero__copy {
 		container-type: inline-size;
-		align-self: start;
-		padding: clamp(48px, 15svh, 140px) clamp(20px, 2vw, 32px) clamp(56px, 11svh, 112px) var(--edge);
+		align-self: center;
+		padding: clamp(20px, 3svh, 36px) clamp(20px, 2vw, 32px) clamp(48px, 8svh, 84px) var(--edge);
 	}
 
 	.hero__title {
@@ -389,32 +406,97 @@
 	.role-value {
 		padding-bottom: 5px;
 		color: var(--ink);
-		background-image: linear-gradient(var(--accent), var(--accent));
+		/* Layer 1 is the underline; layer 2 is the swap wash, at rest zero wide. */
+		background-image:
+			linear-gradient(var(--accent), var(--accent)),
+			linear-gradient(rgba(22, 82, 224, 0.13), rgba(22, 82, 224, 0.13));
 		background-repeat: no-repeat;
-		background-position: 0 100%;
-		background-size: 100% 2.5px;
+		background-position:
+			0 100%,
+			0 0;
+		background-size:
+			100% 2.5px,
+			0% 100%;
 	}
 
+	/* One solid, two hairline outlines, one quiet text link: each sized to its
+	   label and set on the name's left edge. */
 	.hero__actions {
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: 10px;
 		margin-top: clamp(28px, 4.4vh, 44px);
 	}
 
 	.hero__actions .btn {
-		flex: 1 1 auto;
-		min-height: 48px;
-		padding-inline: clamp(10px, 1.15vw, 22px);
-		font-size: clamp(0.8rem, 1.04vw, 0.96rem);
+		flex: 0 0 auto;
+		min-height: 46px;
+		padding-inline: 22px;
+		border-color: rgba(18, 21, 25, 0.34);
+		font-size: 0.95rem;
+		transition:
+			color 260ms ease,
+			border-color 260ms ease;
 	}
 
-	/* Portrait plate: a hairline, a stone reveal, then the print. */
+	.hero__actions .btn:not(.btn--solid)::before {
+		background: rgba(18, 21, 25, 0.07);
+	}
+
+	.hero__actions .btn:not(.btn--solid):hover,
+	.hero__actions .btn:not(.btn--solid):focus-visible {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+
+	.hero__actions .btn--solid {
+		padding-inline: 26px;
+		border-color: #111214;
+	}
+
+	.hero__actions .btn--solid::before {
+		background: #111214;
+	}
+
+	.hero__actions .btn--solid:hover,
+	.hero__actions .btn--solid:focus-visible {
+		border-color: var(--accent);
+	}
+
+	.hero__quiet {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		min-height: 46px;
+		margin-left: 14px;
+		color: var(--ink-2);
+		font-size: 0.93rem;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.hero__quiet::after {
+		content: '\2192';
+		color: var(--accent);
+		transition: transform 260ms var(--ease);
+	}
+
+	.hero__quiet:hover {
+		color: var(--ink);
+	}
+
+	.hero__quiet:hover::after {
+		transform: translateX(4px);
+	}
+
+	/* Portrait plate: one hairline, then the print directly against it. */
 	.hero__plate {
 		--py: 0;
 		display: grid;
-		padding-left: 9px;
 		border-left: 1px solid var(--rule-strong);
-		background: var(--stone);
+		background: #0c0e11;
 	}
 
 	.hero__print {
@@ -448,13 +530,14 @@
 		align-items: flex-end;
 		justify-content: space-between;
 		gap: 12px 40px;
-		padding-bottom: clamp(20px, 2.4vw, 32px);
+		padding-bottom: clamp(16px, 1.8vw, 24px);
 	}
 
+	/* Editorial scale: the hero name stays the one display-size line. */
 	.section-title {
-		font-size: clamp(2.4rem, 5.6vw, 4.8rem);
-		font-weight: 800;
-		line-height: 0.96;
+		font-size: clamp(2rem, 2.9vw, 2.5rem);
+		font-weight: 700;
+		line-height: 1.05;
 	}
 
 	.section-head p {
@@ -501,10 +584,11 @@
 		margin: 0;
 		color: var(--ink);
 		font-family: var(--display);
-		font-size: clamp(1.55rem, 2.85vw, 2.7rem);
-		font-weight: 700;
-		letter-spacing: -0.03em;
-		line-height: 1.13;
+		max-width: 34em;
+		font-size: clamp(1.5rem, 2vw, 1.75rem);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		line-height: 1.3;
 		text-wrap: balance;
 	}
 
@@ -514,16 +598,16 @@
 		background-image: linear-gradient(var(--accent), var(--accent));
 		background-repeat: no-repeat;
 		background-position: 0 100%;
-		background-size: 100% 3px;
+		background-size: 100% 2px;
 	}
 
 	:global(.js) .thesis .thesis__fix {
-		background-size: 0% 3px;
+		background-size: 0% 2px;
 		transition: background-size 1000ms var(--ease) 450ms;
 	}
 
 	:global(.js) .thesis:global(.in) .thesis__fix {
-		background-size: 100% 3px;
+		background-size: 100% 2px;
 	}
 
 	.about__right .rule {
@@ -661,9 +745,9 @@
 	}
 
 	.recognition__title {
-		font-size: clamp(1.9rem, 3.3vw, 3.1rem);
-		font-weight: 800;
-		line-height: 1.02;
+		font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+		font-weight: 700;
+		line-height: 1.08;
 	}
 
 	.recognition__rule {
@@ -686,26 +770,46 @@
 		padding-block: clamp(40px, 5.5vw, 80px) clamp(64px, 9vw, 128px);
 	}
 
-	/* Four honors, four equal cells: every row shares one height and each
-	   link sits on the cell's floor. */
-	@media (min-width: 860px) {
-		.honors .ledger {
-			grid-auto-rows: 1fr;
-		}
+	/* An open ledger: source, honor, link, one row each, divided only by
+	   fine horizontal rules. */
+	.honor-list {
+		border-top: 1px solid var(--rule);
+	}
 
-		.honors .ledger-item {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-		}
+	.honor {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
+		column-gap: clamp(16px, 2vw, 32px);
+		align-items: baseline;
+		padding-block: clamp(20px, 2vw, 26px);
+		border-bottom: 1px solid var(--rule);
+	}
 
-		.honors .ledger-item > .tlink {
-			margin-top: auto;
-		}
+	.honor__kicker {
+		margin: 0;
+		color: var(--oxide);
+		font-size: 0.88rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
 
-		.honors .ledger-item > :nth-last-child(2) {
-			margin-bottom: 18px;
-		}
+	.honor__title {
+		font-size: clamp(1.1rem, 1.45vw, 1.3rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.24;
+		text-wrap: pretty;
+	}
+
+	.honor__main p {
+		margin: 6px 0 0;
+		font-size: 0.98rem;
+	}
+
+	.honor > .tlink {
+		justify-self: end;
+		font-size: 0.95rem;
+		white-space: nowrap;
 	}
 
 	.honors__more {
@@ -794,10 +898,10 @@
 	}
 
 	.essay--lead h3 {
-		font-size: clamp(2rem, 4vw, 3.5rem);
-		font-weight: 800;
-		letter-spacing: -0.035em;
-		line-height: 1;
+		font-size: clamp(1.7rem, 2.9vw, 2.6rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.04;
 	}
 
 	.essay--lead .essay__dek {
@@ -826,6 +930,15 @@
 		border-top: 1px solid var(--rule);
 	}
 
+	/* Narrow desktop columns: the quiet link takes its own line rather than
+	   wrapping with an indent. */
+	@media (max-width: 1199px) {
+		.hero__quiet {
+			flex-basis: 100%;
+			margin-left: 0;
+		}
+	}
+
 	/* ---------- Tablet & mobile ---------- */
 
 	@media (max-width: 859px) {
@@ -837,9 +950,8 @@
 
 		.hero__plate {
 			order: -1;
-			height: 39svh;
-			min-height: 270px;
-			padding-left: 0;
+			height: 30svh;
+			min-height: 220px;
 			border-left: 0;
 		}
 
@@ -857,14 +969,12 @@
 
 		.hero__channel {
 			order: 2;
-			height: 124px;
-			border-top: 1px solid var(--rule);
-			border-bottom: 0;
+			height: 132px;
 		}
 
 		.hero__copy {
 			align-self: stretch;
-			padding: clamp(26px, 6.6vw, 44px) var(--edge) clamp(30px, 7.6vw, 48px);
+			padding: clamp(24px, 6.2vw, 40px) var(--edge) clamp(8px, 2.4vw, 20px);
 		}
 
 		.hero__title {
@@ -876,13 +986,29 @@
 		}
 
 		.hero__actions {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px;
+			margin-top: 24px;
 		}
 
-		.hero__actions .btn {
-			padding-inline: 8px;
-			font-size: clamp(0.84rem, 3.5vw, 0.96rem);
+		.hero__actions .btn,
+		.hero__actions .btn--solid {
+			padding-inline: clamp(12px, 4.1vw, 22px);
+			font-size: clamp(0.86rem, 3.6vw, 0.95rem);
+		}
+
+		/* The quiet link takes its own line under the three buttons. */
+		.hero__quiet {
+			min-height: 44px;
+		}
+
+		.honor {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 8px;
+		}
+
+		.honor > .tlink {
+			justify-self: start;
+			margin-top: 4px;
 		}
 
 		.about__left,
