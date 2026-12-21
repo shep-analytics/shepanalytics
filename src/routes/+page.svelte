@@ -11,9 +11,8 @@
 	];
 
 	let roleIndex = 0;
-	let leavingIndex = -1;
-	let roleSlot;
-	let rolePhrases = [];
+	let roleChanged = false;
+	let rolePhrase;
 	let ruleWidth;
 	let roleTimer;
 	let roleSizer;
@@ -24,17 +23,14 @@
 	let plate;
 	let parallaxFrame = 0;
 
-	// Every phrase is always laid out in the slot, so the incoming width is known
-	// before the slide begins and the underline starts in the same frame.
 	function fitRule() {
-		ruleWidth = `${rolePhrases[roleIndex].getBoundingClientRect().width}px`;
+		ruleWidth = `${rolePhrase.getBoundingClientRect().width}px`;
 	}
 
 	function nextRole() {
 		if (document.hidden) return;
-		leavingIndex = roleIndex;
+		roleChanged = true;
 		roleIndex = (roleIndex + 1) % roles.length;
-		fitRule();
 	}
 
 	function applyParallax() {
@@ -50,10 +46,11 @@
 	}
 
 	onMount(() => {
-		// Refits the underline when the type itself changes size (webfont arrival,
-		// window resize).
+		// Refits the underline whenever the phrase changes width: a new phrase,
+		// webfont arrival, window resize. Observers run before paint, so the
+		// underline starts moving in the frame the words change.
 		roleSizer = new ResizeObserver(fitRule);
-		roleSizer.observe(roleSlot);
+		roleSizer.observe(rolePhrase);
 
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -100,16 +97,9 @@
 					>
 					<span aria-hidden="true"
 						><span class="role-prefix">I'm a </span><span class="role-value"
-							><span class="role-slot" bind:this={roleSlot}
-								>{#each roles as role, i}<span
-										class="role-phrase"
-										class:is-current={i === roleIndex}
-										class:is-entering={i === roleIndex && leavingIndex !== -1}
-										class:is-leaving={i === leavingIndex}
-										bind:this={rolePhrases[i]}>{role}</span
-									>{/each}</span
+							><span class="role-phrase" bind:this={rolePhrase}>{roles[roleIndex]}</span
 							><span class="role-rule" style:width={ruleWidth}
-								>{#key roleIndex}{#if leavingIndex !== -1}<span class="role-sheen"></span>{/if}{/key}</span
+								>{#key roleIndex}{#if roleChanged}<span class="role-sheen"></span>{/if}{/key}</span
 							></span
 						></span
 					>
@@ -388,8 +378,8 @@
 		letter-spacing: -0.01em;
 	}
 
-	/* Prefix and phrases share one face, size, line height and baseline. The
-	   underline is a separate stroke just below the slot the phrases slide in. */
+	/* Prefix and phrase share one face, size, line height and baseline. The words
+	   swap in place; only the underline, a separate stroke below them, moves. */
 	.role-line {
 		position: relative;
 		margin: clamp(18px, 2.6vh, 28px) 0 0;
@@ -402,7 +392,8 @@
 	}
 
 	.role-prefix,
-	.role-value {
+	.role-value,
+	.role-phrase {
 		display: inline-block;
 		vertical-align: baseline;
 	}
@@ -416,55 +407,6 @@
 		position: relative;
 	}
 
-	/* All phrases share one grid cell, so the slot is a fixed size and nothing
-	   around it moves. A grid keeps its text baseline when it clips. */
-	.role-slot {
-		display: inline-grid;
-		margin-block: -0.14em;
-		overflow: hidden;
-		vertical-align: baseline;
-	}
-
-	/* The padding is descender room, and part of the box, so a 105% slide always
-	   clears the slot. */
-	.role-phrase {
-		grid-area: 1 / 1;
-		justify-self: start;
-		padding-block: 0.14em;
-		visibility: hidden;
-	}
-
-	.role-phrase.is-current,
-	.role-phrase.is-leaving {
-		visibility: visible;
-	}
-
-	.role-phrase.is-entering {
-		animation: role-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	.role-phrase.is-leaving {
-		animation: role-leave 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	@keyframes role-enter {
-		from {
-			transform: translateY(105%);
-		}
-		to {
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes role-leave {
-		from {
-			transform: translateY(0);
-		}
-		to {
-			transform: translateY(-105%);
-		}
-	}
-
 	.role-rule {
 		position: absolute;
 		bottom: -5px;
@@ -473,16 +415,16 @@
 		height: 2px;
 		overflow: hidden;
 		background: var(--accent);
-		transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+		transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	/* A soft highlight crosses the stroke once as the new phrase seats. */
+	/* A narrow highlight crosses the stroke once as it refits. */
 	.role-sheen {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(90deg, transparent 20%, rgba(243, 244, 242, 0.5) 50%, transparent 80%);
+		background: linear-gradient(90deg, transparent 38%, rgba(243, 244, 242, 0.6) 50%, transparent 62%);
 		transform: translateX(-100%);
-		animation: role-sheen 420ms cubic-bezier(0.22, 1, 0.36, 1);
+		animation: role-sheen 380ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	@keyframes role-sheen {
@@ -1170,6 +1112,10 @@
 		.hero__print img {
 			animation: none;
 			transform: none;
+		}
+
+		.role-rule {
+			transition: none;
 		}
 	}
 </style>
