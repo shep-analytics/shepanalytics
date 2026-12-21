@@ -25,7 +25,7 @@
 	<section class="wrap writing" aria-labelledby="recent-writings">
 		<h2 id="recent-writings" class="writing__label">Recent Writings</h2>
 
-		<a class="lead" href="https://www.forbes.com/councils/forbestechcouncil/2026/02/25/taste-the-most-valuable-skill-in-the-new-world-ai-economy/" target="_blank" rel="noopener noreferrer">
+		<a class="lead ruled-row" href="https://www.forbes.com/councils/forbestechcouncil/2026/02/25/taste-the-most-valuable-skill-in-the-new-world-ai-economy/" target="_blank" rel="noopener noreferrer">
 			<article class="lead__grid">
 				<div class="lead__meta">
 					<p>Forbes Technology Council</p>
@@ -40,35 +40,35 @@
 		</a>
 
 		<div class="ledger essays">
-			<a class="ledger-item essay rv-fade" use:reveal href="https://x.com/alexsheppert/status/1930432235183780202" target="_blank" rel="noopener noreferrer">
+			<a class="ledger-item essay ruled-row rv-fade" use:reveal href="https://x.com/alexsheppert/status/1930432235183780202" target="_blank" rel="noopener noreferrer">
 				<p class="ledger-kicker">Psychology · Jun 4, 2025</p>
 				<h3 class="ledger-title">IQ is not a Very Good Measure of Extreme Intelligence</h3>
 				<p>Argues that IQ tests fail to capture high-end or exceptional intelligence, especially among top performers, and critiques overreliance on IQ as a proxy for cognitive ability.</p>
 				<span class="tlink tlink--out">Read on X</span>
 			</a>
 
-			<a class="ledger-item essay rv-fade" use:reveal style="--rv-delay: 80ms" href="https://x.com/alexsheppert/status/1944538619924070721" target="_blank" rel="noopener noreferrer">
+			<a class="ledger-item essay ruled-row rv-fade" use:reveal style="--rv-delay: 80ms" href="https://x.com/alexsheppert/status/1944538619924070721" target="_blank" rel="noopener noreferrer">
 				<p class="ledger-kicker">AI Philosophy · Jul 13, 2025</p>
 				<h3 class="ledger-title">On Artificial Intelligence and Sentience</h3>
 				<p>Discusses the distinction (and overlap) between consciousness and sentience in AI, referencing classic ideas like the Turing Test and modern debates about machine awareness.</p>
 				<span class="tlink tlink--out">Read on X</span>
 			</a>
 
-			<a class="ledger-item essay" href="https://x.com/alexsheppert/status/1996430767090717080" target="_blank" rel="noopener noreferrer">
+			<a class="ledger-item essay ruled-row" href="https://x.com/alexsheppert/status/1996430767090717080" target="_blank" rel="noopener noreferrer">
 				<p class="ledger-kicker">History · Dec 3, 2025</p>
 				<h3 class="ledger-title">Which City in Time Had the Most Geniuses per Capita?</h3>
 				<p>Explores whether certain places and eras (e.g., Renaissance Florence, Imperial Vienna) produced unusually high concentrations of exceptional thinkers, attempting a more quantitative, comparative approach.</p>
 				<span class="tlink tlink--out">Read on X</span>
 			</a>
 
-			<a class="ledger-item essay" href="https://x.com/alexsheppert/status/1965205998823673961" target="_blank" rel="noopener noreferrer">
+			<a class="ledger-item essay ruled-row" href="https://x.com/alexsheppert/status/1965205998823673961" target="_blank" rel="noopener noreferrer">
 				<p class="ledger-kicker">Statistics · Sep 8, 2025</p>
 				<h3 class="ledger-title">Statistical Thought</h3>
 				<p>A conceptual piece on probability and uncertainty, emphasizing why exact point estimates are misleading and how error ranges better reflect reality in statistical reasoning.</p>
 				<span class="tlink tlink--out">Read on X</span>
 			</a>
 
-			<a class="ledger-item essay" href="https://x.com/alexsheppert/status/1951012784139010223" target="_blank" rel="noopener noreferrer">
+			<a class="ledger-item essay ruled-row" href="https://x.com/alexsheppert/status/1951012784139010223" target="_blank" rel="noopener noreferrer">
 				<p class="ledger-kicker">Healthcare AI · Jul 31, 2025</p>
 				<h3 class="ledger-title">The Silent AI Arms Race Between Insurance Companies and Doctors</h3>
 				<p>Examines how AI is being deployed by insurers and clinicians around documentation, coding, and reimbursement, framing it as an escalating, largely unseen technological arms race.</p>
@@ -162,11 +162,6 @@
 		text-decoration-color: var(--accent);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.16em;
-	}
-
-	.lead:hover .tlink::after,
-	.essay:hover .tlink::after {
-		transform: translate(2px, -2px);
 	}
 
 	/* Close the broadsheet with one full-width hairline so the empty sixth cell reads as intentional. */

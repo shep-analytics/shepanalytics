@@ -20,6 +20,15 @@ function getObserver() {
 	return observer;
 }
 
+// For photographs: the pre-settle state is applied here rather than in CSS, so
+// it only exists once the observer that clears it is running.
+export function revealPrint(node) {
+	if (typeof IntersectionObserver !== 'undefined' && node.getBoundingClientRect().top > window.innerHeight) {
+		node.classList.add('armed');
+	}
+	return reveal(node);
+}
+
 export function reveal(node, onEnter) {
 	if (typeof IntersectionObserver === 'undefined') {
 		node.classList.add('in');

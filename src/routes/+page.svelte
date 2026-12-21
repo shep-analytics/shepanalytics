@@ -1,7 +1,7 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
 	import { person, jsonLdScript } from '$lib/seo/person.js';
-	import { reveal } from '$lib/actions/reveal.js';
+	import { reveal, revealPrint } from '$lib/actions/reveal.js';
 
 	const roles = [
 		'Physician building AI for healthcare',
@@ -11,8 +11,10 @@
 	];
 
 	let roleIndex = 0;
-	let roleValue;
-	let roleRule;
+	let leavingIndex = -1;
+	let roleSlot;
+	let rolePhrases = [];
+	let ruleWidth;
 	let roleTimer;
 	let roleSizer;
 
@@ -22,10 +24,17 @@
 	let plate;
 	let parallaxFrame = 0;
 
-	// The words are replaced in one step; roleSizer below carries the underline to
-	// the new phrase's width.
+	// Every phrase is always laid out in the slot, so the incoming width is known
+	// before the slide begins and the underline starts in the same frame.
+	function fitRule() {
+		ruleWidth = `${rolePhrases[roleIndex].getBoundingClientRect().width}px`;
+	}
+
 	function nextRole() {
-		if (!document.hidden) roleIndex = (roleIndex + 1) % roles.length;
+		if (document.hidden) return;
+		leavingIndex = roleIndex;
+		roleIndex = (roleIndex + 1) % roles.length;
+		fitRule();
 	}
 
 	function applyParallax() {
@@ -41,14 +50,13 @@
 	}
 
 	onMount(() => {
+		// Refits the underline when the type itself changes size (webfont arrival,
+		// window resize).
+		roleSizer = new ResizeObserver(fitRule);
+		roleSizer.observe(roleSlot);
+
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-		// Fires in the same frame as any change to the phrase's width (role change,
-		// webfont arrival, window resize), so the underline has one source of truth.
-		roleSizer = new ResizeObserver(() => {
-			roleRule.style.width = `${roleValue.getBoundingClientRect().width}px`;
-		});
-		roleSizer.observe(roleValue);
 		roleTimer = setInterval(nextRole, 3400);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		applyParallax();
@@ -82,9 +90,8 @@
 		<div class="hero__field">
 			<div class="hero__copy">
 				<h1 class="hero__title">
-					<span class="hero__name">Alex Sheppert</span><span class="hero__creds"
-						><span class="hero__comma">,</span> DO, PhD, MBA</span
-					>
+					<span class="hero__name">Alex Sheppert<span class="hero__comma">,</span></span>
+					<span class="hero__creds">DO, PhD, MBA</span>
 				</h1>
 
 				<p class="role-line">
@@ -92,8 +99,18 @@
 						>I'm a physician building AI for healthcare, a clinical AI researcher, a healthcare technology founder, and a physician-engineer.</span
 					>
 					<span aria-hidden="true"
-						><span class="role-prefix">I'm a </span><span class="role-value" bind:this={roleValue}
-							>{roles[roleIndex]}<span class="role-rule" bind:this={roleRule}></span></span
+						><span class="role-prefix">I'm a </span><span class="role-value"
+							><span class="role-slot" bind:this={roleSlot}
+								>{#each roles as role, i}<span
+										class="role-phrase"
+										class:is-current={i === roleIndex}
+										class:is-entering={i === roleIndex && leavingIndex !== -1}
+										class:is-leaving={i === leavingIndex}
+										bind:this={rolePhrases[i]}>{role}</span
+									>{/each}</span
+							><span class="role-rule" style:width={ruleWidth}
+								>{#key roleIndex}{#if leavingIndex !== -1}<span class="role-sheen"></span>{/if}{/key}</span
+							></span
 						></span
 					>
 				</p>
@@ -130,15 +147,17 @@
 
 		<div class="about__grid">
 			<div class="about__left">
-				<img
-					class="about__photo"
-					src="/assets/img/headshot-clinical.jpg"
-					alt="Alex Sheppert in a white coat at the clinic"
-					width="933"
-					height="1400"
-					loading="lazy"
-					decoding="async"
-				/>
+				<div class="about__frame rv-print" use:revealPrint>
+					<img
+						class="about__photo"
+						src="/assets/img/headshot-clinical.jpg"
+						alt="Alex Sheppert in a white coat at the clinic"
+						width="933"
+						height="1400"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
 			</div>
 
 			<div class="about__right">
@@ -186,24 +205,26 @@
 
 				<div class="recognition__grid">
 				<figure class="stage">
-					<div class="stage__frame" class:is-close={stageView === 'close'}>
-						<img
-							src="/assets/img/klas-hlth-2026-wide.jpg"
-							alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award"
-							width="1600"
-							height="1200"
-							decoding="async"
-							aria-hidden={stageView === 'close' ? 'true' : undefined}
-						/>
-						<img
-							class="stage__close"
-							src="/assets/img/klas-hlth-2026-close.jpg"
-							alt="Close-up of Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
-							width="1600"
-							height="1200"
-							decoding="async"
-							aria-hidden={stageView === 'wide' ? 'true' : undefined}
-						/>
+					<div class="stage__frame rv-print" use:revealPrint>
+						<div class="stage__print" class:is-close={stageView === 'close'}>
+							<img
+								src="/assets/img/klas-hlth-2026-wide.jpg"
+								alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award"
+								width="1600"
+								height="1200"
+								decoding="async"
+								aria-hidden={stageView === 'close' ? 'true' : undefined}
+							/>
+							<img
+								class="stage__close"
+								src="/assets/img/klas-hlth-2026-close.jpg"
+								alt="Close-up of Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
+								width="1600"
+								height="1200"
+								decoding="async"
+								aria-hidden={stageView === 'wide' ? 'true' : undefined}
+							/>
+						</div>
 					</div>
 
 					<div class="stage__bar">
@@ -236,7 +257,7 @@
 
 		<div class="wrap honors">
 			<div class="honor-list">
-				<article class="honor rv-fade" use:reveal>
+				<article class="honor ruled-row rv-fade" use:reveal>
 					<p class="honor__kicker">2027 · D CEO</p>
 					<div class="honor__main">
 						<h3 class="honor__title">Emerging Leader, D&nbsp;CEO 2027 Dallas 500</h3>
@@ -244,7 +265,7 @@
 					<a class="tlink tlink--out" href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/" target="_blank" rel="noopener noreferrer">Dallas 500</a>
 				</article>
 
-				<article class="honor rv-fade" style="--rv-delay: 60ms" use:reveal>
+				<article class="honor ruled-row rv-fade" style="--rv-delay: 60ms" use:reveal>
 					<p class="honor__kicker">2027 · D CEO</p>
 					<div class="honor__main">
 						<h3 class="honor__title">Finalist, Emerging Leader of the Year, D&nbsp;CEO 2027 Innovation Awards</h3>
@@ -252,7 +273,7 @@
 					<a class="tlink tlink--out" href="https://www.dmagazine.com/business-economy/2026/10/finalists-announced-d-ceos-innovation-awards-2027/" target="_blank" rel="noopener noreferrer">Finalists announcement</a>
 				</article>
 
-				<article class="honor rv-fade" style="--rv-delay: 120ms" use:reveal>
+				<article class="honor ruled-row rv-fade" style="--rv-delay: 120ms" use:reveal>
 					<p class="honor__kicker">2026 · athenahealth Thrive</p>
 					<div class="honor__main">
 						<h3 class="honor__title">“Unlocking athenahealth APIs to Power AI-Native Care”</h3>
@@ -261,7 +282,7 @@
 					<a class="tlink tlink--out" href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8" target="_blank" rel="noopener noreferrer">Thrive talk</a>
 				</article>
 
-				<article class="honor rv-fade" style="--rv-delay: 180ms" use:reveal>
+				<article class="honor ruled-row rv-fade" style="--rv-delay: 180ms" use:reveal>
 					<p class="honor__kicker">June 2026 · USPTO</p>
 					<div class="honor__main">
 						<h3 class="honor__title">“Method and process for the secure external validation of blockchain addresses using a computer program”</h3>
@@ -285,7 +306,7 @@
 
 		<div class="writing__grid">
 			<a
-				class="essay essay--lead"
+				class="essay essay--lead ruled-row"
 				href="https://www.forbes.com/councils/forbestechcouncil/2026/02/25/taste-the-most-valuable-skill-in-the-new-world-ai-economy/"
 				target="_blank"
 				rel="noopener noreferrer"
@@ -299,7 +320,7 @@
 			</a>
 
 			<div class="writing__side">
-				<a class="essay" href="https://x.com/alexsheppert/status/1944538619924070721" target="_blank" rel="noopener noreferrer">
+				<a class="essay ruled-row" href="https://x.com/alexsheppert/status/1944538619924070721" target="_blank" rel="noopener noreferrer">
 					<article>
 						<p class="essay__meta"><span>AI Philosophy</span><span>Jul 13, 2025</span></p>
 						<h3>On Artificial Intelligence and Sentience</h3>
@@ -308,7 +329,7 @@
 					</article>
 				</a>
 
-				<a class="essay" href="https://x.com/alexsheppert/status/1951012784139010223" target="_blank" rel="noopener noreferrer">
+				<a class="essay ruled-row" href="https://x.com/alexsheppert/status/1951012784139010223" target="_blank" rel="noopener noreferrer">
 					<article>
 						<p class="essay__meta"><span>Healthcare AI</span><span>Jul 31, 2025</span></p>
 						<h3>The Silent AI Arms Race Between Insurance Companies and Doctors</h3>
@@ -359,8 +380,6 @@
 		white-space: nowrap;
 	}
 
-	/* The comma belongs to this span, so it takes the credentials' face and size
-	   and sits tight against the name. */
 	.hero__creds {
 		color: var(--ink-2);
 		font-family: var(--body);
@@ -369,13 +388,8 @@
 		letter-spacing: -0.01em;
 	}
 
-	/* Gives back the name's negative tracking so the comma clears the "t". */
-	.hero__comma {
-		margin-left: 0.07em;
-	}
-
-	/* Prefix and phrase are identical boxes: same face, size, line height and
-	   baseline. The underline is a separate stroke below the phrase. */
+	/* Prefix and phrases share one face, size, line height and baseline. The
+	   underline is a separate stroke just below the slot the phrases slide in. */
 	.role-line {
 		position: relative;
 		margin: clamp(18px, 2.6vh, 28px) 0 0;
@@ -402,14 +416,79 @@
 		position: relative;
 	}
 
+	/* All phrases share one grid cell, so the slot is a fixed size and nothing
+	   around it moves. A grid keeps its text baseline when it clips. */
+	.role-slot {
+		display: inline-grid;
+		margin-block: -0.14em;
+		overflow: hidden;
+		vertical-align: baseline;
+	}
+
+	/* The padding is descender room, and part of the box, so a 105% slide always
+	   clears the slot. */
+	.role-phrase {
+		grid-area: 1 / 1;
+		justify-self: start;
+		padding-block: 0.14em;
+		visibility: hidden;
+	}
+
+	.role-phrase.is-current,
+	.role-phrase.is-leaving {
+		visibility: visible;
+	}
+
+	.role-phrase.is-entering {
+		animation: role-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.role-phrase.is-leaving {
+		animation: role-leave 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	@keyframes role-enter {
+		from {
+			transform: translateY(105%);
+		}
+		to {
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes role-leave {
+		from {
+			transform: translateY(0);
+		}
+		to {
+			transform: translateY(-105%);
+		}
+	}
+
 	.role-rule {
 		position: absolute;
 		bottom: -5px;
 		left: 0;
 		width: 100%;
 		height: 2px;
+		overflow: hidden;
 		background: var(--accent);
-		transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+		transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* A soft highlight crosses the stroke once as the new phrase seats. */
+	.role-sheen {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, transparent 20%, rgba(243, 244, 242, 0.5) 50%, transparent 80%);
+		transform: translateX(-100%);
+		animation: role-sheen 420ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes role-sheen {
+		to {
+			transform: translateX(100%);
+		}
 	}
 
 	/* One solid button; everything else is a plain underlined link. */
@@ -577,6 +656,10 @@
 		background: var(--plate-underline);
 	}
 
+	:global(.js) .rule--plate {
+		transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
 	/* ---------- About ---------- */
 
 	.about {
@@ -600,9 +683,13 @@
 		grid-column: 6 / -1;
 	}
 
+	.about__frame {
+		overflow: hidden;
+		background: var(--pressed);
+	}
+
 	.about__photo {
 		width: 100%;
-		background: var(--pressed);
 	}
 
 	.thesis {
@@ -691,30 +778,26 @@
 		background: #0b0d10;
 	}
 
-	.stage__frame img {
+	.stage__print,
+	.stage__print img {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
+	}
+
+	.stage__print img {
 		object-fit: cover;
-		transition: transform 1100ms var(--ease);
 	}
 
+	/* The wide print stays solid underneath, so the dissolve never dips to black. */
 	.stage__close {
-		clip-path: inset(0 100% 0 0);
-		transform: scale(1.05);
-		transition:
-			clip-path 900ms var(--ease),
-			transform 1100ms var(--ease) !important;
+		opacity: 0;
+		transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.stage__frame.is-close .stage__close {
-		clip-path: inset(0 0 0 0);
-		transform: none;
-	}
-
-	.stage__frame.is-close img:not(.stage__close) {
-		transform: scale(1.05);
+	.is-close .stage__close {
+		opacity: 1;
 	}
 
 	.stage__bar {
@@ -722,43 +805,50 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px 24px;
-		margin-top: 16px;
+		gap: 4px 24px;
+		margin-top: 8px;
 	}
 
 	.stage__switch {
 		display: inline-flex;
-		border: 1px solid var(--plate-rule);
+		gap: 26px;
 	}
 
 	.stage__switch button {
-		min-height: 40px;
-		padding: 0 16px;
+		position: relative;
+		min-height: 44px;
+		padding: 0;
 		border: 0;
-		border-radius: 0;
-		background: transparent;
+		background: none;
 		color: var(--on-plate-2);
-		font-family: var(--body);
-		font-size: 0.88rem;
-		font-weight: 600;
+		font-family: var(--serif);
+		font-size: 1rem;
+		font-style: italic;
 		white-space: nowrap;
 		cursor: pointer;
-		transition:
-			background-color 240ms ease,
-			color 240ms ease;
+		transition: color 240ms ease;
 	}
 
-	.stage__switch button + button {
-		border-left: 1px solid var(--plate-rule);
+	/* Leaves to the right, arrives from the left. */
+	.stage__switch button::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 7px;
+		height: 2px;
+		background: var(--accent-on-plate);
+		transform: scaleX(0);
+		transform-origin: 100% 50%;
+		transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.stage__switch button:hover {
+	.stage__switch button:hover,
+	.stage__switch button[aria-pressed='true'] {
 		color: var(--on-plate);
 	}
 
-	.stage__switch button[aria-pressed='true'] {
-		background: var(--on-plate);
-		color: var(--ink);
+	.stage__switch button[aria-pressed='true']::after {
+		transform: scaleX(1);
+		transform-origin: 0 50%;
 	}
 
 	.stage__switch button:focus-visible {
@@ -920,8 +1010,9 @@
 		transition: transform 260ms var(--ease);
 	}
 
-	.essay:hover .essay__go::after {
-		transform: translate(2px, -2px);
+	.essay:hover .essay__go::after,
+	.essay:focus-visible .essay__go::after {
+		transform: translateX(4px);
 	}
 
 	.essay--lead {

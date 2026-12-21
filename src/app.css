@@ -10,10 +10,11 @@
 	--ink-2: #4a5258;
 	/* Ultramarine is reserved for underlines: role line, active nav, links. */
 	--accent: #1448c8;
+	/* The same ultramarine lifted until it reads as a stroke on the obsidian plate. */
+	--accent-on-plate: #5b82f0;
 	--plate: #101615;
 	--on-plate: #f3f4f2;
 	--on-plate-2: rgba(243, 244, 242, 0.74);
-	--plate-rule: rgba(243, 244, 242, 0.2);
 	--plate-underline: rgba(243, 244, 242, 0.55);
 
 	--display: 'Libre Caslon Display', 'Big Caslon', 'Baskerville', Georgia, serif;
@@ -396,21 +397,33 @@ section[id],
 	margin-top: 14px;
 }
 
-/* ---------- Plain tag run (no pills) ---------- */
+/* ---------- Plain tag run (no pills) ----------
+   Every tag carries its slash in a left gutter, and the run is pulled left and
+   clipped by that gutter: whichever tag starts a line, its slash is cut away. */
 
 .tags {
+	--gutter-slash: 1.5em;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 0;
-	margin-top: 14px;
+	row-gap: 4px;
+	margin: 14px 0 0 calc(var(--gutter-slash) * -1);
+	clip-path: inset(0 0 0 var(--gutter-slash));
 	color: var(--ink-2);
 	font-size: 0.9rem;
 	font-weight: 500;
 }
 
-.tags > li + li::before {
+.tags > li {
+	position: relative;
+	padding-left: var(--gutter-slash);
+}
+
+.tags > li::before {
 	content: '/';
-	margin-inline: 0.6em;
+	position: absolute;
+	left: 0;
+	width: var(--gutter-slash);
+	text-align: center;
 	color: var(--rule-strong);
 	opacity: 0.35;
 }
@@ -449,8 +462,33 @@ section[id],
 	content: '\2197';
 }
 
-.tlink--out:hover::after {
-	transform: translate(2px, -2px);
+/* ---------- Ruled rows: the hairline below darkens and the arrow glides ---------- */
+
+.ruled-row {
+	position: relative;
+}
+
+.ruled-row::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 -1px;
+	height: 1px;
+	background: var(--rule-strong);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 220ms ease;
+}
+
+.ruled-row:hover::after,
+.ruled-row:focus-visible::after,
+.ruled-row:has(:focus-visible)::after {
+	opacity: 1;
+}
+
+.ruled-row:hover .tlink::after,
+.ruled-row:focus-visible .tlink::after,
+.ruled-row:has(:focus-visible) .tlink::after {
+	transform: translateX(4px);
 }
 
 .btn {
@@ -593,6 +631,20 @@ section[id],
 	transform: none;
 }
 
+/* Photographs settle once inside their fixed frame. The action adds `armed`
+   itself, only while the frame is still below the fold, and the print is never
+   fully transparent. */
+.rv-print.in > * {
+	transition:
+		transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-print.armed:not(.in) > * {
+	opacity: 0.3;
+	transform: scale(1.035);
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 859px) {
@@ -660,7 +712,9 @@ section[id],
 
 	.js .rv-rule,
 	.js .rv-rise,
-	.js .rv-fade {
+	.js .rv-fade,
+	.rv-print.armed:not(.in) > * {
+		opacity: 1;
 		transform: none;
 	}
 }
@@ -674,6 +728,11 @@ section[id],
 	.js .rv-rule,
 	.js .rv-rise,
 	.js .rv-fade {
+		transform: none !important;
+	}
+
+	.rv-print > * {
+		opacity: 1 !important;
 		transform: none !important;
 	}
 }
