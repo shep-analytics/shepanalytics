@@ -1,5 +1,5 @@
 <script>
-	import { onMount, onDestroy, tick } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { person, jsonLdScript } from '$lib/seo/person.js';
 	import { reveal } from '$lib/actions/reveal.js';
 
@@ -11,8 +11,10 @@
 	];
 
 	let roleIndex = 0;
+	let roleValue;
 	let roleRule;
 	let roleTimer;
+	let roleSizer;
 
 	let stageView = 'wide';
 
@@ -20,34 +22,10 @@
 	let plate;
 	let parallaxFrame = 0;
 
-	// The underline retracts to the right beneath the outgoing phrase, the text
-	// node is replaced in one step, and the underline redraws at the new width.
-	// The words never fade, move or recolour, so every frame reads as a sentence.
-	async function nextRole() {
-		if (document.hidden) return;
-		const rule = roleRule;
-		if (!rule?.animate) return;
-
-		const retract = rule.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], {
-			duration: 170,
-			easing: 'cubic-bezier(0.5, 0, 0.9, 0.4)',
-			fill: 'forwards'
-		});
-		try {
-			await retract.finished;
-		} catch {
-			return;
-		}
-
-		roleIndex = (roleIndex + 1) % roles.length;
-		await tick();
-		rule.style.transformOrigin = '0 50%';
-		const draw = rule.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-			duration: 280,
-			easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)'
-		});
-		retract.cancel();
-		draw.onfinish = () => (rule.style.transformOrigin = '');
+	// The words are replaced in one step; roleSizer below carries the underline to
+	// the new phrase's width.
+	function nextRole() {
+		if (!document.hidden) roleIndex = (roleIndex + 1) % roles.length;
 	}
 
 	function applyParallax() {
@@ -65,6 +43,12 @@
 	onMount(() => {
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+		// Fires in the same frame as any change to the phrase's width (role change,
+		// webfont arrival, window resize), so the underline has one source of truth.
+		roleSizer = new ResizeObserver(() => {
+			roleRule.style.width = `${roleValue.getBoundingClientRect().width}px`;
+		});
+		roleSizer.observe(roleValue);
 		roleTimer = setInterval(nextRole, 3400);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		applyParallax();
@@ -72,6 +56,7 @@
 
 	onDestroy(() => {
 		clearInterval(roleTimer);
+		roleSizer?.disconnect();
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('scroll', onScroll);
 			if (parallaxFrame) cancelAnimationFrame(parallaxFrame);
@@ -97,13 +82,19 @@
 		<div class="hero__field">
 			<div class="hero__copy">
 				<h1 class="hero__title">
-					<span class="hero__name">Alex Sheppert<span class="hero__comma">,</span></span>
-					<span class="hero__creds">DO, PhD, MBA</span>
+					<span class="hero__name">Alex Sheppert</span><span class="hero__creds"
+						><span class="hero__comma">,</span> DO, PhD, MBA</span
+					>
 				</h1>
 
 				<p class="role-line">
-					<span class="role-prefix">I'm a </span><span class="role-value" aria-live="polite"
-						>{roles[roleIndex]}<span class="role-rule" aria-hidden="true" bind:this={roleRule}></span></span
+					<span class="sr-only"
+						>I'm a physician building AI for healthcare, a clinical AI researcher, a healthcare technology founder, and a physician-engineer.</span
+					>
+					<span aria-hidden="true"
+						><span class="role-prefix">I'm a </span><span class="role-value" bind:this={roleValue}
+							>{roles[roleIndex]}<span class="role-rule" bind:this={roleRule}></span></span
+						></span
 					>
 				</p>
 
@@ -148,6 +139,24 @@
 					loading="lazy"
 					decoding="async"
 				/>
+			</div>
+
+			<div class="about__right">
+				<p class="thesis" use:reveal>
+					Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
+					<span class="thesis__fix">I'm working to fix that.</span>
+				</p>
+
+				<hr class="rule rv-rule" use:reveal />
+
+				<div class="about__body">
+					<p>
+						I completed my DO and PhD simultaneously while building <a href="https://maticinside.ai/">Matic Inside</a>, a clinical AI company now helping physicians across the US reduce documentation burden. My research focuses on optimizing machine learning models and helping them generalize to clinical settings.
+					</p>
+					<p>
+						<strong>Currently:</strong> Internal Medicine resident at Salmon Creek, researching machine learning robustness in clinical applications, and advising healthcare AI startups from a technical standpoint.
+					</p>
+				</div>
 
 				<dl class="kv about__index">
 					<div><dt>Credentials</dt><dd>DO, PhD (AI), MBA</dd></div>
@@ -162,30 +171,6 @@
 						</dd>
 					</div>
 				</dl>
-			</div>
-
-			<div class="about__right">
-				<p class="thesis" use:reveal>
-					Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
-					<span class="thesis__fix">I'm working to fix that.</span>
-				</p>
-
-				<hr class="rule rv-rule" use:reveal />
-
-				<div class="about__story">
-					<div class="about__lead">
-						<h3>Physician-Engineer</h3>
-						<p>Physician-engineer building AI systems that solve real clinical problems.</p>
-					</div>
-					<div class="about__body">
-						<p>
-							I completed my DO and PhD simultaneously while building <a href="https://maticinside.ai/">Matic Inside</a>, a clinical AI company now helping physicians across the US reduce documentation burden. My research focuses on optimizing machine learning models and helping them generalize to clinical settings.
-						</p>
-						<p>
-							<strong>Currently:</strong> Internal Medicine resident at Salmon Creek, researching machine learning robustness in clinical applications, and advising healthcare AI startups from a technical standpoint.
-						</p>
-					</div>
-				</div>
 			</div>
 		</div>
 	</section>
@@ -252,7 +237,7 @@
 		<div class="wrap honors">
 			<div class="honor-list">
 				<article class="honor rv-fade" use:reveal>
-					<p class="honor__kicker">D CEO · 2027 Dallas 500</p>
+					<p class="honor__kicker">2027 · D CEO</p>
 					<div class="honor__main">
 						<h3 class="honor__title">Emerging Leader, D&nbsp;CEO 2027 Dallas 500</h3>
 					</div>
@@ -260,7 +245,7 @@
 				</article>
 
 				<article class="honor rv-fade" style="--rv-delay: 60ms" use:reveal>
-					<p class="honor__kicker">D CEO · Innovation Awards 2027</p>
+					<p class="honor__kicker">2027 · D CEO</p>
 					<div class="honor__main">
 						<h3 class="honor__title">Finalist, Emerging Leader of the Year, D&nbsp;CEO 2027 Innovation Awards</h3>
 					</div>
@@ -268,18 +253,19 @@
 				</article>
 
 				<article class="honor rv-fade" style="--rv-delay: 120ms" use:reveal>
-					<p class="honor__kicker">Invited talk · athenahealth Thrive 2026</p>
+					<p class="honor__kicker">2026 · athenahealth Thrive</p>
 					<div class="honor__main">
 						<h3 class="honor__title">“Unlocking athenahealth APIs to Power AI-Native Care”</h3>
-						<p>With M. Jordon Brooks, Catalyst Health Group.</p>
+						<p>Invited talk with M. Jordon Brooks, Catalyst Health Group.</p>
 					</div>
 					<a class="tlink tlink--out" href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8" target="_blank" rel="noopener noreferrer">Thrive talk</a>
 				</article>
 
 				<article class="honor rv-fade" style="--rv-delay: 180ms" use:reveal>
-					<p class="honor__kicker">U.S. Patent 12,659,181 · June 16, 2026</p>
+					<p class="honor__kicker">June 2026 · USPTO</p>
 					<div class="honor__main">
 						<h3 class="honor__title">“Method and process for the secure external validation of blockchain addresses using a computer program”</h3>
+						<p>U.S. Patent 12,659,181</p>
 					</div>
 					<a class="tlink tlink--out" href="https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12659181-20260616.html" target="_blank" rel="noopener noreferrer">USPTO Official Gazette</a>
 				</article>
@@ -373,10 +359,8 @@
 		white-space: nowrap;
 	}
 
-	.hero__comma {
-		margin-left: -0.04em;
-	}
-
+	/* The comma belongs to this span, so it takes the credentials' face and size
+	   and sits tight against the name. */
 	.hero__creds {
 		color: var(--ink-2);
 		font-family: var(--body);
@@ -385,9 +369,15 @@
 		letter-spacing: -0.01em;
 	}
 
+	/* Gives back the name's negative tracking so the comma clears the "t". */
+	.hero__comma {
+		margin-left: 0.07em;
+	}
+
 	/* Prefix and phrase are identical boxes: same face, size, line height and
 	   baseline. The underline is a separate stroke below the phrase. */
 	.role-line {
+		position: relative;
 		margin: clamp(18px, 2.6vh, 28px) 0 0;
 		color: var(--ink);
 		font-family: var(--body);
@@ -414,10 +404,12 @@
 
 	.role-rule {
 		position: absolute;
-		inset: auto 0 -5px;
+		bottom: -5px;
+		left: 0;
+		width: 100%;
 		height: 2px;
 		background: var(--accent);
-		transform-origin: 100% 50%;
+		transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	/* One solid button; everything else is a plain underlined link. */
@@ -463,8 +455,52 @@
 		transform: translateX(4px);
 	}
 
+	/* Too narrow for one row: patients get their own ruled line below. */
+	@container (max-width: 560px) {
+		.hero__link--arrow {
+			flex-basis: 100%;
+			margin-top: 14px;
+			padding-top: 8px;
+			border-top: 1px solid var(--rule);
+		}
+	}
+
+	/* Opening sequence: the plate opens from a slight inset while the print
+	   settles, and the name, role and actions rise in turn. CSS only, so the
+	   final state never waits on scripting. */
+	.hero__title,
+	.role-line,
+	.hero__actions {
+		animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	}
+
+	.role-line {
+		animation-delay: 90ms;
+	}
+
+	.hero__actions {
+		animation-delay: 180ms;
+	}
+
+	@keyframes hero-rise {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+	}
+
+	@keyframes plate-open {
+		from {
+			clip-path: inset(7% 7% 7% 7%);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+
 	/* Portrait plate */
 	.hero__plate {
+		animation: plate-open 950ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 		--py: 0;
 		position: relative;
 		background: #0f100f;
@@ -489,12 +525,12 @@
 		object-position: 50% 100%;
 		filter: brightness(1.07) contrast(1.05);
 		transform: translate3d(0, calc(var(--py) * 14px), 0);
-		animation: print-settle 1400ms cubic-bezier(0.2, 0.6, 0.2, 1) both;
+		animation: print-settle 950ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 	}
 
 	@keyframes print-settle {
 		from {
-			scale: 1.03;
+			scale: 1.04;
 		}
 		to {
 			scale: 1;
@@ -560,16 +596,13 @@
 	}
 
 	.about__right {
+		container-type: inline-size;
 		grid-column: 6 / -1;
 	}
 
 	.about__photo {
 		width: 100%;
 		background: var(--pressed);
-	}
-
-	.about__index {
-		margin-top: 22px;
 	}
 
 	.thesis {
@@ -605,24 +638,31 @@
 		margin-top: clamp(32px, 4vw, 56px);
 	}
 
-	.about__story {
-		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
-		column-gap: clamp(16px, 2vw, 32px);
-		row-gap: 20px;
+	.about__body {
+		max-width: 68ch;
 		padding-top: clamp(22px, 2.4vw, 32px);
 	}
 
-	.about__lead h3 {
-		font-size: 1.18rem;
-		letter-spacing: -0.02em;
+	.about__index {
+		margin-top: clamp(24px, 2.6vw, 36px);
 	}
 
-	.about__lead p {
-		margin-top: 8px;
-		color: var(--ink-2);
-		font-size: 0.96rem;
-		line-height: 1.5;
+	/* Facts pair up where the column allows, keeping the table short beside the portrait. */
+	@container (min-width: 520px) {
+		.about__index {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: clamp(16px, 2vw, 32px);
+		}
+
+		.about__index > div {
+			grid-template-columns: 5.6rem minmax(0, 1fr);
+			column-gap: 12px;
+		}
+
+		.about__index > div:nth-last-child(2) {
+			border-bottom: 1px solid var(--rule);
+		}
 	}
 
 	/* ---------- Recognition ---------- */
@@ -971,24 +1011,8 @@
 			margin-top: 4px;
 		}
 
-		.about__left,
 		.about__right {
-			grid-column: 1 / -1;
-		}
-
-		.about__left {
-			display: grid;
-			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-			column-gap: clamp(16px, 4vw, 32px);
-			align-items: end;
-		}
-
-		.about__index {
-			margin-top: 0;
-		}
-
-		.about__right {
-			margin-top: 44px;
+			grid-column: 5 / -1;
 		}
 
 		.recognition__grid {
@@ -1029,16 +1053,13 @@
 			display: none;
 		}
 
-		.about__left {
-			display: block;
+		.about__left,
+		.about__right {
+			grid-column: 1 / -1;
 		}
 
-		.about__index {
-			margin-top: 20px;
-		}
-
-		.about__story {
-			grid-template-columns: minmax(0, 1fr);
+		.about__right {
+			margin-top: 32px;
 		}
 
 		.stage__bar {
@@ -1048,6 +1069,13 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.hero__title,
+		.role-line,
+		.hero__actions,
+		.hero__plate {
+			animation: none;
+		}
+
 		.hero__print img {
 			animation: none;
 			transform: none;

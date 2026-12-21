@@ -596,6 +596,17 @@
 		text-decoration-color: var(--accent);
 	}
 
+	/* Linked titles rest on a tinted underline: some citations have no link, and
+	   the difference has to show without hovering. */
+	.chapter-body a.cite-title {
+		text-decoration-color: rgba(20, 72, 200, 0.32);
+		text-underline-offset: 0.2em;
+	}
+
+	.chapter-body a.cite-title:hover {
+		text-decoration-color: var(--accent);
+	}
+
 	.row-title a {
 		text-decoration-line: none;
 	}
