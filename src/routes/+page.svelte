@@ -23,24 +23,19 @@
 	let parallaxFrame = 0;
 	let reducedMotion = false;
 
-	// Atomic swap: one text node is replaced in place, so a complete phrase is
-	// on the baseline in every frame and the underline (painted by the same
-	// span) is always exactly as wide as the phrase. The swap is marked by a
-	// cobalt wash that sweeps across the new phrase and recedes while the text
-	// settles from cobalt to ink; opacity is never touched. The kinetic field
-	// morphs to the role's geometry on the same tick.
-	const UNDERLINE = '100% 2.5px';
-	const rolePulse = [
-		{ offset: 0, color: '#1652e0', backgroundSize: `${UNDERLINE}, 0% 100%`, backgroundPosition: '0 100%, 0 0' },
-		{ offset: 0.4, color: '#1652e0', backgroundSize: `${UNDERLINE}, 100% 100%`, backgroundPosition: '0 100%, 0 0' },
-		{ offset: 0.401, color: '#1652e0', backgroundSize: `${UNDERLINE}, 100% 100%`, backgroundPosition: '0 100%, 100% 0' },
-		{ offset: 1, color: '#121519', backgroundSize: `${UNDERLINE}, 0% 100%`, backgroundPosition: '0 100%, 100% 0' }
-	];
-
+	// Atomic swap: one text node is replaced in place, so a complete phrase is on
+	// the baseline in every frame. The new phrase arrives in cobalt and settles
+	// to ink while its underline is drawn left to right beneath it. The contour
+	// field morphs to the role's surface on the same tick.
 	function nextRole() {
 		roleIndex = (roleIndex + 1) % roles.length;
 		activeRole = roles[roleIndex];
-		roleEl?.animate?.(rolePulse, { duration: 1150, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+		roleEl?.animate?.([{ color: '#1652e0' }, { color: '#111214' }], { duration: 420, easing: 'ease-in' });
+		roleEl?.animate?.([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+			duration: 380,
+			easing: 'cubic-bezier(0.3, 0, 0.15, 1)',
+			pseudoElement: '::after'
+		});
 	}
 
 	function applyParallax() {
@@ -351,51 +346,61 @@
 		border-bottom: 1px solid var(--rule);
 	}
 
+	/* Contour field, name, role and actions are one figure, centred as a unit in
+	   the column and hung from the same left edge. */
 	.hero__field {
-		display: grid;
-		grid-template-rows: auto 1fr;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
 		min-width: 0;
+		padding-block: 32px;
 	}
 
-	/* The kinetic manifold opens the column and runs straight into the identity
-	   block: one stone field, no divider between them. */
 	.hero__channel {
-		height: clamp(220px, 27svh, 250px);
+		height: clamp(180px, 32svh, 320px);
+		margin-left: var(--edge);
 	}
 
-	/* Centred under the manifold with a deeper floor, so the gap from the last
-	   contour to the name matches the gap from the actions to the fold. */
 	.hero__copy {
 		container-type: inline-size;
-		align-self: center;
-		padding: clamp(20px, 3svh, 36px) clamp(20px, 2vw, 32px) clamp(48px, 8svh, 84px) var(--edge);
+		padding: clamp(24px, 3.4svh, 34px) clamp(20px, 2vw, 32px) 0 var(--edge);
 	}
 
 	.hero__title {
 		/* Capped by the column so the one-line name always fits its measure. */
-		font-size: min(clamp(2.05rem, 4.6vw, 5.2rem), 9cqw);
-		font-weight: 800;
+		font-family: var(--serif);
+		font-size: min(clamp(2.3rem, 6vw, 6.4rem), 11.1cqw);
+		font-weight: 500;
+		letter-spacing: -0.035em;
 		line-height: 1;
 		white-space: nowrap;
 	}
 
 	.hero__creds {
 		color: #535b68;
-		font-size: 0.56em;
-		font-weight: 500;
-		letter-spacing: -0.02em;
+		font-family: var(--body);
+		font-size: 0.4em;
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		margin-left: 0.1em;
 	}
 
-	/* One paragraph, two inline spans on a shared baseline. The underline is
-	   painted by the phrase span itself, so it is exactly as wide as the text. */
+	/* Prefix and phrase are identical boxes: same face, size, line height and
+	   baseline. The underline is a separate stroke below the phrase. */
 	.role-line {
-		margin: clamp(18px, 2.4vh, 28px) 0 0;
-		color: var(--ink);
+		margin: clamp(16px, 2.2vh, 24px) 0 0;
+		color: #111214;
 		font-family: var(--body);
 		font-size: clamp(1.1rem, 1.55vw, 1.42rem);
 		font-weight: 500;
 		line-height: 1.35;
 		white-space: nowrap;
+	}
+
+	.role-prefix,
+	.role-value {
+		display: inline-block;
+		vertical-align: baseline;
 	}
 
 	.role-prefix {
@@ -404,64 +409,71 @@
 	}
 
 	.role-value {
-		padding-bottom: 5px;
-		color: var(--ink);
-		/* Layer 1 is the underline; layer 2 is the swap wash, at rest zero wide. */
-		background-image:
-			linear-gradient(var(--accent), var(--accent)),
-			linear-gradient(rgba(22, 82, 224, 0.13), rgba(22, 82, 224, 0.13));
-		background-repeat: no-repeat;
-		background-position:
-			0 100%,
-			0 0;
-		background-size:
-			100% 2.5px,
-			0% 100%;
+		position: relative;
 	}
 
-	/* One solid, two hairline outlines, one quiet text link: each sized to its
-	   label and set on the name's left edge. */
+	.role-value::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -4px;
+		height: 2px;
+		background: #1652e0;
+		transform-origin: 0 50%;
+	}
+
+	/* One obsidian primary, two stone tabs seated on an ink edge, one quiet link. */
 	.hero__actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px;
-		margin-top: clamp(28px, 4.4vh, 44px);
+		margin-top: clamp(28px, 4.2vh, 40px);
 	}
 
 	.hero__actions .btn {
 		flex: 0 0 auto;
-		min-height: 46px;
-		padding-inline: 22px;
-		border-color: rgba(18, 21, 25, 0.34);
+		min-height: 48px;
+		padding-inline: 24px;
+		border: 0;
+		background: #dfdbd1;
+		box-shadow: inset 0 -2px 0 rgba(18, 21, 25, 0.5);
 		font-size: 0.95rem;
 		transition:
-			color 260ms ease,
-			border-color 260ms ease;
+			transform 260ms var(--ease),
+			background-color 260ms ease,
+			box-shadow 260ms ease;
 	}
 
 	.hero__actions .btn:not(.btn--solid)::before {
-		background: rgba(18, 21, 25, 0.07);
+		content: none;
+	}
+
+	.hero__actions .btn:hover,
+	.hero__actions .btn:focus-visible {
+		transform: translateY(-2px);
 	}
 
 	.hero__actions .btn:not(.btn--solid):hover,
 	.hero__actions .btn:not(.btn--solid):focus-visible {
-		border-color: var(--ink);
+		background: #e6e3da;
+		box-shadow:
+			inset 0 -2px 0 var(--accent),
+			0 10px 18px -12px rgba(18, 21, 25, 0.45);
 		color: var(--ink);
 	}
 
 	.hero__actions .btn--solid {
-		padding-inline: 26px;
-		border-color: #111214;
+		padding-inline: 28px;
+		background: #111214;
+		box-shadow: none;
 	}
 
 	.hero__actions .btn--solid::before {
 		background: #111214;
 	}
 
-	.hero__actions .btn--solid:hover,
-	.hero__actions .btn--solid:focus-visible {
-		border-color: var(--accent);
+	.hero__actions .btn:active {
+		transform: none;
 	}
 
 	.hero__quiet {
@@ -535,9 +547,11 @@
 
 	/* Editorial scale: the hero name stays the one display-size line. */
 	.section-title {
-		font-size: clamp(2rem, 2.9vw, 2.5rem);
-		font-weight: 700;
-		line-height: 1.05;
+		font-family: var(--serif);
+		font-size: clamp(2.4rem, 3.9vw, 3.5rem);
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		line-height: 1;
 	}
 
 	.section-head p {
@@ -552,7 +566,7 @@
 	/* ---------- About ---------- */
 
 	.about {
-		padding-block: clamp(64px, 9vw, 132px);
+		padding-block: clamp(48px, 5.2vw, 80px);
 	}
 
 	.about__grid {
@@ -560,7 +574,7 @@
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2vw, 32px);
 		align-items: start;
-		padding-top: clamp(28px, 3.6vw, 52px);
+		padding-top: clamp(24px, 2.6vw, 40px);
 	}
 
 	.about__left {
@@ -583,13 +597,12 @@
 	.thesis {
 		margin: 0;
 		color: var(--ink);
-		font-family: var(--display);
-		max-width: 34em;
-		font-size: clamp(1.5rem, 2vw, 1.75rem);
-		font-weight: 500;
-		letter-spacing: -0.02em;
-		line-height: 1.3;
-		text-wrap: balance;
+		font-family: var(--serif);
+		font-size: clamp(1.72rem, 2.9vw, 2.6rem);
+		font-weight: 400;
+		letter-spacing: -0.022em;
+		line-height: 1.18;
+		text-wrap: pretty;
 	}
 
 	.thesis__fix {
@@ -637,7 +650,7 @@
 	/* ---------- Recognition ---------- */
 
 	.recognition__plate {
-		padding-block: clamp(48px, 7.5vw, 112px);
+		padding-block: clamp(48px, 5.2vw, 80px);
 	}
 
 	.recognition__grid {
@@ -645,7 +658,7 @@
 		grid-template-columns: 62fr 38fr;
 		column-gap: clamp(28px, 4.4vw, 72px);
 		align-items: end;
-		padding-top: clamp(28px, 3.6vw, 52px);
+		padding-top: clamp(24px, 2.6vw, 40px);
 	}
 
 	.stage {
@@ -745,9 +758,12 @@
 	}
 
 	.recognition__title {
-		font-size: clamp(1.6rem, 2.4vw, 2.2rem);
-		font-weight: 700;
-		line-height: 1.08;
+		font-family: var(--serif);
+		font-size: clamp(2rem, 3.1vw, 2.8rem);
+		font-weight: 500;
+		font-variant-numeric: lining-nums;
+		letter-spacing: -0.025em;
+		line-height: 1.04;
 	}
 
 	.recognition__rule {
@@ -767,7 +783,7 @@
 	}
 
 	.honors {
-		padding-block: clamp(40px, 5.5vw, 80px) clamp(64px, 9vw, 128px);
+		padding-block: clamp(32px, 3.4vw, 52px) clamp(40px, 4vw, 60px);
 	}
 
 	/* An open ledger: source, honor, link, one row each, divided only by
@@ -794,10 +810,12 @@
 	}
 
 	.honor__title {
-		font-size: clamp(1.1rem, 1.45vw, 1.3rem);
-		font-weight: 700;
-		letter-spacing: -0.02em;
-		line-height: 1.24;
+		font-family: var(--serif);
+		font-size: clamp(1.28rem, 1.7vw, 1.55rem);
+		font-weight: 500;
+		font-variant-numeric: lining-nums;
+		letter-spacing: -0.014em;
+		line-height: 1.2;
 		text-wrap: pretty;
 	}
 
@@ -819,12 +837,12 @@
 	/* ---------- Writing ---------- */
 
 	.writing {
-		padding-block: 0 clamp(64px, 9vw, 128px);
+		padding-block: 0 clamp(52px, 5.6vw, 84px);
 	}
 
 	/* The single echo of the hero field: a quiet horizon above the section. */
 	.writing__horizon {
-		margin-bottom: clamp(40px, 5.4vw, 76px);
+		margin-bottom: clamp(32px, 3.2vw, 48px);
 		border-top: 1px solid var(--rule);
 	}
 
@@ -845,8 +863,10 @@
 	}
 
 	.essay h3 {
-		font-size: clamp(1.2rem, 1.7vw, 1.5rem);
-		letter-spacing: -0.022em;
+		font-family: var(--serif);
+		font-size: clamp(1.42rem, 2vw, 1.8rem);
+		font-weight: 500;
+		letter-spacing: -0.018em;
 		line-height: 1.16;
 		transition: color 200ms ease;
 	}
@@ -898,10 +918,9 @@
 	}
 
 	.essay--lead h3 {
-		font-size: clamp(1.7rem, 2.9vw, 2.6rem);
-		font-weight: 700;
+		font-size: clamp(2.1rem, 4vw, 3.6rem);
 		letter-spacing: -0.03em;
-		line-height: 1.04;
+		line-height: 1.01;
 	}
 
 	.essay--lead .essay__dek {
@@ -963,8 +982,7 @@
 		}
 
 		.hero__field {
-			display: flex;
-			flex-direction: column;
+			padding-block: 0;
 		}
 
 		.hero__channel {
@@ -973,12 +991,11 @@
 		}
 
 		.hero__copy {
-			align-self: stretch;
 			padding: clamp(24px, 6.2vw, 40px) var(--edge) clamp(8px, 2.4vw, 20px);
 		}
 
 		.hero__title {
-			font-size: clamp(2.2rem, 7.2vw, 3.6rem);
+			font-size: clamp(2.4rem, 8.4vw, 4rem);
 		}
 
 		.role-line {
@@ -1061,13 +1078,13 @@
 
 	@media (max-width: 639px) {
 		.hero__title {
-			font-size: clamp(2.35rem, 11.6vw, 3.6rem);
+			font-size: clamp(2.7rem, 14vw, 4.6rem);
 			white-space: normal;
 		}
 
 		.hero__creds {
 			display: block;
-			margin-top: 0.28em;
+			margin: 0.4em 0 0;
 		}
 
 		.hero__comma {

@@ -121,9 +121,9 @@
 		max-width: 30ch;
 		margin-bottom: clamp(28px, 3.4vw, 48px);
 		color: var(--ink);
-		font-family: var(--display);
+		font-family: var(--serif);
 		font-size: clamp(1.3rem, 2.3vw, 1.9rem);
-		font-weight: 600;
+		font-weight: 500;
 		letter-spacing: -0.022em;
 		line-height: 1.25;
 	}

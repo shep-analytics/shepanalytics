@@ -429,9 +429,9 @@
 	.philo-quote {
 		margin: 0;
 		color: var(--on-plate);
-		font-family: var(--display);
+		font-family: var(--serif);
 		font-size: clamp(1.9rem, 4.6vw, 3.8rem);
-		font-weight: 700;
+		font-weight: 500;
 		letter-spacing: -0.035em;
 		line-height: 1.04;
 		text-wrap: balance;

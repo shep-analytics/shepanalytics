@@ -1,6 +1,6 @@
 <script>
-	// Kinetic manifold field. A few graphite contour lines and a cobalt pair
-	// drawn as one evolving figure with four distinct geometries, one per hero
+	// Kinetic contour field. One continuous family of graphite hairlines, two of
+	// them inked in cobalt, drawn as four distinct surfaces, one per hero
 	// role. It paints only inside its own box, so it can never cross text,
 	// buttons or photography.
 	//
@@ -25,8 +25,8 @@
 	const MORPH_SECONDS = 1.15;
 
 	const VARIANTS = {
-		field: { graphite: 9, cobalt: 2, nodes: 2, interactive: true },
-		echo: { graphite: 3, cobalt: 1, nodes: 1, interactive: false }
+		field: { lines: 17, inked: [6, 11], interactive: true },
+		echo: { lines: 5, inked: [2], interactive: false }
 	};
 	$: cfg = VARIANTS[variant] ?? VARIANTS.field;
 
@@ -105,20 +105,16 @@
 
 	// Per-frame geometry shared by every line.
 	let mid = 0;
-	let reach = 0; // pixels from the midline to the tallest resting stroke
+	let reach = 0; // pixels from the midline to the band's safe edge
 	let gain = 1;
-	let xs = 1; // horizontal scale, so narrow bands keep the same figure
 	let blend = 1; // eased morph
 	let sweepX = 0;
 	let sweepAmp = 0;
-	let scale = 1; // node and wake size, reduced in slim bands
 
 	function prepare() {
 		mid = h / 2;
 		reach = Math.max(4, mid - 10);
-		scale = Math.min(1, Math.max(0.62, h / 260));
-		xs = Math.min(1.15, Math.max(0.6, w / 840));
-		gain = 1 + surge * 0.1 + velocity * 0.12;
+		gain = 1 + velocity * 0.08;
 		blend = morph * morph * (3 - 2 * morph);
 		if (sweep) {
 			const p = sweep.age / 1.25;
@@ -130,103 +126,58 @@
 	}
 
 	const TAU = Math.PI * 2;
-	const frac = (value) => value - Math.floor(value);
+	const bell = (d) => Math.exp(-d * d);
 
-	// Each mode returns a normalised height (-1 top .. 1 bottom) for a graphite
-	// contour at layer u (-1..1) and for cobalt line j (0 primary, 1 companion).
+	// Each surface maps a position f (0..1 across the band) and a layer u (-1..1)
+	// to a normalised height (-1 top .. 1 bottom). The cobalt traces are members
+	// of the same family as the graphite, so the figure always reads as one
+	// surface. Every term is a broad, smooth harmonic: no spikes, no baselines.
 
-	// 1 — calm physiological pulse: a travelling pressure contour with its
-	//     dicrotic shoulder, settling outward through the strata.
-	function beat(x, lag) {
-		const p = frac(x / (460 * xs) - t * 0.11 - lag);
-		const a = p - 0.2;
-		const b = p - 0.4;
-		return Math.exp(-(a * a) / 0.0032) + 0.38 * Math.exp(-(b * b) / 0.009);
+	// 1 — dual-crest interference: two wide swells drifting against each other,
+	//     strata compressing over the crests and opening in the trough.
+	function dualCrest(f, u) {
+		const a = bell((f - 0.3 - 0.035 * Math.sin(t * 0.23)) / 0.2);
+		const b = bell((f - 0.76 + 0.035 * Math.sin(t * 0.19 + 1)) / 0.17);
+		const lift = 0.5 + 0.5 * u; // the lower strata carry the swell
+		return 0.14 + 0.7 * u - (0.78 * a + 0.56 * b) * lift + 0.06 * Math.sin(TAU * f * 1.4 - t * 0.35 + u * 1.5);
 	}
 
-	const pulseMode = {
-		graphite: (x, u) =>
-			u * 0.56 +
-			0.025 * Math.sin(x * 0.004 + t * 0.3 + u * 2 + seed) -
-			0.4 * (1 - 0.72 * Math.abs(u)) * beat(x, Math.abs(u) * 0.04),
-		cobalt: (x, j) => (j === 0 ? 0.12 - 0.62 * beat(x, 0) : 0.26 - 0.3 * beat(x, 0.07))
-	};
-
-	// 2 — sparse topological field: three slow hills; contours part around each
-	//     summit and the cobalt line threads through all three.
-	const HILLS = [
-		{ c: 0.17, u: -0.3, a: 1, s: 0.085 },
-		{ c: 0.5, u: 0.32, a: 0.9, s: 0.1 },
-		{ c: 0.83, u: -0.12, a: 0.8, s: 0.075 }
-	];
-	const hillAt = (hill, i) => hill.c + 0.022 * Math.sin(t * 0.21 + i * 2.1 + seed);
-
-	const fieldMode = {
-		graphite: (x, u) => {
-			const f = x / w;
-			let n = u * 0.62;
-			for (let i = 0; i < HILLS.length; i += 1) {
-				const hill = HILLS[i];
-				const d = (f - hillAt(hill, i)) / hill.s;
-				const z = u - hill.u;
-				n += 0.42 * hill.a * Math.exp(-d * d) * (z / (0.2 + z * z));
-			}
-			return n;
-		},
-		cobalt: (x, j) => {
-			const f = x / w;
-			let top = 0;
-			let bottom = 0.12;
-			for (let i = 0; i < HILLS.length; i += 1) {
-				const d = (f - hillAt(HILLS[i], i)) / 0.14;
-				const e = Math.exp(-d * d);
-				top += HILLS[i].u * e;
-				bottom += e;
-			}
-			const thread = (0.62 * top) / bottom;
-			return j === 0 ? thread : -0.55 * thread;
-		}
-	};
-
-	// 3 — advancing geometric wavefront: soft-cornered triangle strata whose
-	//     crests line up into chevrons marching right, inside a cobalt lattice.
-	const tri = (p) => (2 / Math.PI) * Math.asin(0.992 * Math.sin(TAU * p));
-
-	const frontMode = {
-		graphite: (x, u) => u * 0.64 + 0.2 * tri(x / (240 * xs) - t * 0.18 - Math.abs(u) * 0.4),
-		cobalt: (x, j) => 0.52 * tri(x / (480 * xs) - t * 0.09 + (j === 0 ? 0 : 0.5))
-	};
-
-	// 4 — dual-harmonic interference: two close frequencies beating; the
-	//     cobalt pair are the sum and the difference, so one swells where the
-	//     other falls still.
-	const interferenceMode = {
-		graphite: (x, u) => {
-			const a = (TAU * x) / (230 * xs) + t * 0.5;
-			const b = (TAU * x) / (320 * xs) - t * 0.38;
-			return u * 0.5 + 0.1 * (Math.sin(a) + Math.sin(b + u * 0.9));
-		},
-		cobalt: (x, j) => {
-			const a = (TAU * x) / (230 * xs) + t * 0.5;
-			const b = (TAU * x) / (320 * xs) - t * 0.38;
-			return 0.36 * (Math.sin(a) + (j === 0 ? Math.sin(b) : -Math.sin(b)));
-		}
-	};
-
-	const MODES = [pulseMode, fieldMode, frontMode, interferenceMode];
-
-	function shape(kind, x, k) {
-		const to = MODES[modeTo][kind](x, k);
-		if (blend >= 1) return to;
-		const from = MODES[modeFrom][kind](x, k);
-		return from + (to - from) * blend;
+	// 2 — topographic saddle: contours draw together through a slow-moving pass
+	//     and flare open on either side of it.
+	function saddle(f, u) {
+		const d = f - 0.46 - 0.05 * Math.sin(t * 0.2);
+		const flare = 0.16 + 1.25 * (Math.sqrt(d * d + 0.012) - 0.11);
+		return u * Math.min(0.82, flare) + 0.24 * Math.sin(TAU * (f * 0.8 - 0.12) + t * 0.16) * (1 - 0.5 * Math.abs(u));
 	}
 
-	/** Resting height of a graphite contour; u is the layer coordinate, -1..1. */
-	const graphiteY = (x, u) => mid + shape('graphite', x, u) * reach * 0.86 * gain;
+	// 3 — phase-modulated packet: one harmonic group under a wide envelope, each
+	//     layer slightly out of phase with the next.
+	function packet(f, u) {
+		const envelope = bell((f - 0.52 - 0.05 * Math.sin(t * 0.17)) / 0.34);
+		const theta = TAU * (2.7 * f + 0.16 * Math.sin(TAU * f)) - t * 0.42 + u * 1.25;
+		return 0.5 * u + 0.4 * envelope * Math.sin(theta);
+	}
 
-	/** Resting height of cobalt line j (0 primary, 1 companion). */
-	const cobaltY = (x, j) => mid + shape('cobalt', x, j) * reach * 0.86 * gain;
+	// 4 — layered harmonic fold: a sheet turning over itself, its strata meeting
+	//     along the fold lines.
+	function fold(f, u) {
+		const theta = TAU * 1.05 * f - t * 0.2;
+		return 0.72 * Math.sin(theta + u * 1.2) + 0.2 * Math.sin(theta * 0.5 + t * 0.24 + u * 0.8);
+	}
+
+	const SURFACES = [dualCrest, saddle, packet, fold];
+
+	const layerOf = (i) => (i / (cfg.lines - 1)) * 2 - 1;
+
+	function restY(x, u) {
+		const f = x / w;
+		let n = SURFACES[modeTo](f, u);
+		if (blend < 1) {
+			const from = SURFACES[modeFrom](f, u);
+			n = from + (n - from) * blend;
+		}
+		return mid + n * reach * gain;
+	}
 
 	/** Pointer deflection, click waves and the role-swap wavefront. */
 	function disturb(x, y) {
@@ -256,7 +207,7 @@
 		return out;
 	}
 
-	const lineY = (x, j) => disturb(x, cobaltY(x, j));
+	const lineY = (x, u) => disturb(x, restY(x, u));
 
 	function trace(fn, from, to, step) {
 		ctx.beginPath();
@@ -276,67 +227,42 @@
 
 		const step = 4;
 
-		// Graphite strata: a few hairlines, darkest at the core.
+		// Graphite strata: hairlines, darkest at the core.
 		ctx.lineWidth = 1;
-		for (let i = 0; i < cfg.graphite; i += 1) {
-			const u = cfg.graphite === 1 ? 0 : (i / (cfg.graphite - 1)) * 2 - 1;
-			const alpha = 0.13 + 0.15 * (1 - Math.abs(u));
-			ctx.strokeStyle = `rgba(${GRAPHITE}, ${alpha.toFixed(3)})`;
-			trace((x) => disturb(x, graphiteY(x, u)), -step, w + step, step);
+		for (let i = 0; i < cfg.lines; i += 1) {
+			if (cfg.inked.includes(i)) continue;
+			const u = layerOf(i);
+			ctx.strokeStyle = `rgba(${GRAPHITE}, ${(0.2 + 0.18 * (1 - Math.abs(u))).toFixed(3)})`;
+			trace((x) => lineY(x, u), -step, w + step, step);
 			ctx.stroke();
 		}
 
-		// Cobalt pair: the faint companion first, the primary on top.
-		for (let j = cfg.cobalt - 1; j >= 0; j -= 1) {
-			ctx.lineWidth = j === 0 ? 2 : 1.2;
-			ctx.strokeStyle = `rgba(${ACCENT}, ${j === 0 ? 1 : 0.42})`;
-			trace((x) => lineY(x, j), -step, w + step, step);
+		// The inked traces, primary on top.
+		for (let j = cfg.inked.length - 1; j >= 0; j -= 1) {
+			const u = layerOf(cfg.inked[j]);
+			ctx.lineWidth = j === 0 ? 2 : 1.4;
+			ctx.strokeStyle = `rgb(${ACCENT})`;
+			trace((x) => lineY(x, u), -step, w + step, step);
 			ctx.stroke();
 		}
 
-		// Travelling phase nodes, each drawing a luminous wake along its line.
-		for (let n = 0; n < cfg.nodes; n += 1) {
-			const v = n % cfg.cobalt;
-			const dir = n % 2 === 0 ? 1 : -1;
-			const speed = (26 + n * 9) * dir;
-			const span = w + 120;
-			const raw = (t * speed + (0.21 + n * 0.37 + seed * 0.13) * span) % span;
-			const x = (raw < 0 ? raw + span : raw) - 60;
-			const y = lineY(x, v);
-			const tail = x - dir * (n === 0 ? 190 : 130) * scale;
+		// One survey mark per inked trace, travelling along it: an open ring on
+		// the primary, a solid point on the companion.
+		for (let j = 0; j < cfg.inked.length; j += 1) {
+			const dir = j === 0 ? 1 : -1;
+			const span = w + 40;
+			const raw = (t * (22 + j * 6) * dir + (0.3 + j * 0.37 + seed * 0.13) * span) % span;
+			const x = (raw < 0 ? raw + span : raw) - 20;
+			const y = lineY(x, layerOf(cfg.inked[j]));
 
-			const wake = ctx.createLinearGradient(tail, 0, x, 0);
-			wake.addColorStop(0, `rgba(${ACCENT}, 0)`);
-			wake.addColorStop(1, `rgba(${ACCENT}, 0.2)`);
-			ctx.strokeStyle = wake;
-			ctx.lineWidth = 7 * scale;
-			trace((p) => lineY(p, v), Math.min(tail, x), Math.max(tail, x), 4);
-			ctx.stroke();
-
-			const core = ctx.createLinearGradient(tail, 0, x, 0);
-			core.addColorStop(0, `rgba(${ACCENT}, 0)`);
-			core.addColorStop(1, `rgba(${ACCENT}, 0.95)`);
-			ctx.strokeStyle = core;
-			ctx.lineWidth = 2.6 * scale;
-			trace((p) => lineY(p, v), Math.min(tail, x), Math.max(tail, x), 4);
-			ctx.stroke();
-
-			const glow = ctx.createRadialGradient(x, y, 0, x, y, 18 * scale);
-			glow.addColorStop(0, `rgba(${ACCENT}, 0.3)`);
-			glow.addColorStop(1, `rgba(${ACCENT}, 0)`);
-			ctx.fillStyle = glow;
 			ctx.beginPath();
-			ctx.arc(x, y, 18 * scale, 0, Math.PI * 2);
+			ctx.arc(x, y, j === 0 ? 4 : 3, 0, TAU);
+			ctx.fillStyle = j === 0 ? STONE : `rgb(${ACCENT})`;
 			ctx.fill();
-
-			ctx.fillStyle = STONE;
-			ctx.beginPath();
-			ctx.arc(x, y, (n === 0 ? 6 : 5) * scale, 0, Math.PI * 2);
-			ctx.fill();
-			ctx.fillStyle = `rgb(${ACCENT})`;
-			ctx.beginPath();
-			ctx.arc(x, y, (n === 0 ? 3.4 : 2.6) * scale, 0, Math.PI * 2);
-			ctx.fill();
+			if (j === 0) {
+				ctx.lineWidth = 1.5;
+				ctx.stroke();
+			}
 		}
 	}
 

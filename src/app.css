@@ -15,6 +15,7 @@
 	--on-plate-2: rgba(236, 234, 228, 0.72);
 	--plate-rule: rgba(236, 234, 228, 0.18);
 
+	--serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
 	--display: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
 	--body: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
 
@@ -156,8 +157,10 @@ section[id],
 
 .page-title {
 	grid-column: 1 / span 7;
-	font-size: clamp(2.7rem, 7.4vw, 6.4rem);
-	font-weight: 800;
+	font-family: var(--serif);
+	font-size: clamp(2.9rem, 7.6vw, 6.6rem);
+	font-weight: 500;
+	letter-spacing: -0.035em;
 	line-height: 0.96;
 }
 
@@ -199,8 +202,11 @@ section[id],
 }
 
 .chapter-title {
-	font-size: clamp(1.55rem, 2.5vw, 2.25rem);
-	font-weight: 700;
+	padding-right: 0.5em;
+	font-family: var(--serif);
+	font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+	font-weight: 500;
+	letter-spacing: -0.022em;
 }
 
 .chapter-note {
@@ -362,9 +368,11 @@ section[id],
 }
 
 .ledger-title {
-	font-size: clamp(1.18rem, 1.65vw, 1.5rem);
-	font-weight: 700;
-	letter-spacing: -0.022em;
+	font-family: var(--serif);
+	font-size: clamp(1.32rem, 1.8vw, 1.62rem);
+	font-weight: 500;
+	font-variant-numeric: lining-nums;
+	letter-spacing: -0.014em;
 	line-height: 1.18;
 }
 
@@ -566,39 +574,16 @@ section[id],
 	transform: scaleX(1);
 }
 
-/* Hidden via opacity (not clip-path) so IntersectionObserver still sees the
-   element; the masked rise itself runs as a keyframe once `in` lands. */
-.js .rv-rise {
-	opacity: 0;
-}
-
-.js .rv-rise.in {
-	opacity: 1;
-	animation: rv-rise 900ms var(--ease) both;
-}
-
-@keyframes rv-rise {
-	from {
-		clip-path: inset(0 0 100% 0);
-		transform: translateY(0.42em);
-	}
-	to {
-		clip-path: inset(-0.2em -0.1em -0.3em -0.1em);
-		transform: none;
-	}
-}
-
+/* Reveals only move type a few pixels into place. Opacity is never touched, so
+   nothing on the page is ever an empty gap waiting for a scroll event. */
+.js .rv-rise,
 .js .rv-fade {
-	opacity: 0;
-	transform: translateY(14px);
-	transition:
-		opacity 800ms ease,
-		transform 900ms var(--ease);
-	transition-delay: var(--rv-delay, 0ms);
+	transform: translateY(12px);
+	transition: transform 800ms var(--ease) var(--rv-delay, 0ms);
 }
 
+.js .rv-rise.in,
 .js .rv-fade.in {
-	opacity: 1;
 	transform: none;
 }
 
@@ -670,9 +655,6 @@ section[id],
 	.js .rv-rule,
 	.js .rv-rise,
 	.js .rv-fade {
-		animation: none;
-		clip-path: none;
-		opacity: 1;
 		transform: none;
 	}
 }
@@ -686,9 +668,6 @@ section[id],
 	.js .rv-rule,
 	.js .rv-rise,
 	.js .rv-fade {
-		animation: none !important;
-		clip-path: none !important;
-		opacity: 1 !important;
 		transform: none !important;
 	}
 }

@@ -140,7 +140,8 @@
 
 	.lead__title {
 		font-size: clamp(1.9rem, 4.4vw, 3.6rem);
-		font-weight: 800;
+		font-family: var(--serif);
+		font-weight: 500;
 		letter-spacing: -0.035em;
 		line-height: 1.02;
 		transition: color 180ms ease;
@@ -193,9 +194,9 @@
 	.follow p {
 		margin: 0;
 		color: var(--ink);
-		font-family: var(--display);
+		font-family: var(--serif);
 		font-size: clamp(1.15rem, 1.8vw, 1.5rem);
-		font-weight: 600;
+		font-weight: 500;
 		letter-spacing: -0.02em;
 		line-height: 1.25;
 	}
