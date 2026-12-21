@@ -115,7 +115,7 @@
 		align-items: stretch;
 		justify-content: space-between;
 		height: calc(var(--nav-h) - 1px);
-		padding-inline: var(--gutter);
+		padding-inline: var(--edge);
 	}
 
 	.bar__name {
@@ -238,7 +238,7 @@
 			right: 0;
 			display: block;
 			height: calc(100dvh - var(--nav-h));
-			padding: 8px var(--gutter) 32px;
+			padding: 8px var(--edge) 32px;
 			overflow-y: auto;
 			background: var(--stone);
 			border-top: 1px solid var(--rule);

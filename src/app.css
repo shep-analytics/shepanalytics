@@ -21,6 +21,8 @@
 	--nav-h: 56px;
 	--gutter: clamp(20px, 4.4vw, 64px);
 	--max: 1320px;
+	/* The one page edge: nav, hero copy and every section sit on this line. */
+	--edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
 	--ease: cubic-bezier(0.22, 0.7, 0.16, 1);
 }
 
@@ -121,9 +123,8 @@ section[id],
 
 .wrap {
 	width: 100%;
-	max-width: var(--max);
-	margin-inline: auto;
-	padding-inline: var(--gutter);
+	margin-inline: 0;
+	padding-inline: var(--edge);
 }
 
 .rule {

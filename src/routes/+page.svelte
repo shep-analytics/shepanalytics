@@ -13,9 +13,8 @@
 
 	let roleIndex = 0;
 	let activeRole = roles[0];
-	let roleLeaving = false;
+	let roleEl;
 	let roleTimer;
-	let roleSwapTimer;
 
 	let stageView = 'wide';
 
@@ -24,13 +23,17 @@
 	let parallaxFrame = 0;
 	let reducedMotion = false;
 
+	// Atomic swap: one text node is replaced in place, so a complete phrase is
+	// on the baseline in every frame and the underline (painted by the same
+	// span) is always exactly as wide as the phrase. The new role settles from
+	// cobalt to ink while the kinetic field retunes on the same tick.
 	function nextRole() {
-		roleLeaving = true;
-		roleSwapTimer = setTimeout(() => {
-			roleIndex = (roleIndex + 1) % roles.length;
-			activeRole = roles[roleIndex];
-			roleLeaving = false;
-		}, 300);
+		roleIndex = (roleIndex + 1) % roles.length;
+		activeRole = roles[roleIndex];
+		roleEl?.animate?.([{ color: '#1652e0' }, { color: '#121519' }], {
+			duration: 760,
+			easing: 'cubic-bezier(0.22, 0.7, 0.16, 1)'
+		});
 	}
 
 	function applyParallax() {
@@ -56,7 +59,6 @@
 
 	onDestroy(() => {
 		clearInterval(roleTimer);
-		clearTimeout(roleSwapTimer);
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('scroll', onScroll);
 			if (parallaxFrame) cancelAnimationFrame(parallaxFrame);
@@ -81,7 +83,7 @@
 	<section id="hero" class="hero" bind:this={hero}>
 		<div class="hero__field">
 			<div class="hero__channel">
-				<KineticRibbon height={84} lines={9} seed={0.4} />
+				<KineticRibbon variant="field" seed={0.4} phase={roleIndex} />
 			</div>
 
 			<div class="hero__copy">
@@ -92,10 +94,8 @@
 				</h1>
 
 				<p class="role-line">
-					<span class="role-prefix">I'm a </span><span
-						class="role-value"
-						class:leaving={roleLeaving}
-						aria-live="polite">{#key activeRole}<span class="role-text">{activeRole}</span>{/key}</span
+					<span class="role-prefix">I'm a </span><span class="role-value" aria-live="polite" bind:this={roleEl}
+						>{activeRole}</span
 					>
 				</p>
 
@@ -109,21 +109,26 @@
 		</div>
 
 		<div class="hero__plate" bind:this={plate}>
-			<img
-				src="/assets/img/hero-bg-alex-2.jpg"
-				alt="Alex Sheppert in a dark suit against a dark studio backdrop"
-				width="1600"
-				height="2249"
-				fetchpriority="high"
-				decoding="async"
-			/>
+			<div class="hero__print">
+				<img
+					src="/assets/img/hero-bg-alex-2.jpg"
+					alt="Alex Sheppert in a dark suit against a dark studio backdrop"
+					width="1600"
+					height="2249"
+					fetchpriority="high"
+					decoding="async"
+				/>
+			</div>
 		</div>
 	</section>
 
-	<KineticRibbon height={76} lines={8} seed={1.3} />
-
 	<!-- ======= About: asymmetric monograph spread ======= -->
 	<section id="about" class="about wrap">
+		<header class="section-head">
+			<h2 class="section-title rv-rise" use:reveal>About</h2>
+		</header>
+		<hr class="rule rule--ink rv-rule" use:reveal />
+
 		<div class="about__grid">
 			<div class="about__left">
 				<img
@@ -152,8 +157,6 @@
 			</div>
 
 			<div class="about__right">
-				<h2 class="label">About</h2>
-
 				<p class="thesis" use:reveal>
 					Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
 					<span class="thesis__fix">I'm working to fix that.</span>
@@ -179,12 +182,16 @@
 		</div>
 	</section>
 
-	<KineticRibbon height={80} lines={8} seed={2.6} accent="#C44828" />
-
 	<!-- ======= Recent Recognition: obsidian gallery plate ======= -->
 	<section id="recognition" class="recognition">
 		<div class="plate recognition__plate">
-			<div class="wrap recognition__grid">
+			<div class="wrap">
+				<header class="section-head">
+					<h2 class="section-title rv-rise" use:reveal>Recent Recognition</h2>
+				</header>
+				<hr class="rule rule--plate rv-rule" use:reveal />
+
+				<div class="recognition__grid">
 				<figure class="stage">
 					<div class="stage__frame" class:is-close={stageView === 'close'}>
 						<img
@@ -192,7 +199,6 @@
 							alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award"
 							width="1600"
 							height="1200"
-							loading="lazy"
 							decoding="async"
 							aria-hidden={stageView === 'close' ? 'true' : undefined}
 						/>
@@ -202,7 +208,6 @@
 							alt="Close-up of Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
 							width="1600"
 							height="1200"
-							loading="lazy"
 							decoding="async"
 							aria-hidden={stageView === 'wide' ? 'true' : undefined}
 						/>
@@ -222,7 +227,6 @@
 				</figure>
 
 				<div class="recognition__text">
-					<h2 class="label label--oxide">Recent Recognition</h2>
 					<h3 class="recognition__title rv-rise" use:reveal>2026 KLAS Emerging Solutions Top 20</h3>
 					<span class="recognition__rule rv-rule" use:reveal></span>
 					<p>
@@ -232,6 +236,7 @@
 						<a class="tlink tlink--out" href="https://maticinside.ai/blog/built-around-the-physician-matic-named-to-the-2026-klas-emerging-solutions-top-20/" target="_blank" rel="noopener noreferrer">Read the announcement</a>
 						<a class="tlink tlink--out" href="https://klasresearch.com/report/2026-klas-emerging-solutions-top-20/4057" target="_blank" rel="noopener noreferrer">KLAS report</a>
 					</p>
+				</div>
 				</div>
 			</div>
 		</div>
@@ -269,12 +274,14 @@
 		</div>
 	</section>
 
-	<KineticRibbon height={76} lines={7} seed={4.1} />
-
 	<!-- ======= Writing: featured lead + editorial columns ======= -->
 	<section id="blog" class="writing wrap">
-		<header class="writing__head">
-			<h2 class="writing__title rv-rise" use:reveal>Writing</h2>
+		<div class="writing__horizon">
+			<KineticRibbon variant="echo" height={72} seed={4.1} />
+		</div>
+
+		<header class="section-head">
+			<h2 class="section-title rv-rise" use:reveal>Writing</h2>
 			<p>Short reads on clinical informatics, AI research, and building real-world products.</p>
 		</header>
 		<hr class="rule rule--ink rv-rule" use:reveal />
@@ -326,25 +333,30 @@
 		display: grid;
 		grid-template-columns: 58fr 42fr;
 		min-height: calc(100svh - var(--nav-h));
+		border-bottom: 1px solid var(--rule);
 	}
 
 	.hero__field {
 		display: grid;
-		grid-template-rows: 1fr auto;
+		grid-template-rows: auto 1fr;
 		min-width: 0;
 	}
 
+	/* The kinetic manifold: the upper third of the column, closed by a hairline. */
 	.hero__channel {
-		padding-top: clamp(36px, 9vh, 96px);
-		padding-bottom: clamp(36px, 6vh, 72px);
+		height: clamp(200px, 34svh, 300px);
+		border-bottom: 1px solid var(--rule);
 	}
 
 	.hero__copy {
-		padding: 0 clamp(24px, 3vw, 48px) clamp(40px, 8vh, 88px) var(--gutter);
+		container-type: inline-size;
+		align-self: start;
+		padding: clamp(48px, 15svh, 140px) clamp(20px, 2vw, 32px) clamp(56px, 11svh, 112px) var(--edge);
 	}
 
 	.hero__title {
-		font-size: clamp(2.05rem, 4.6vw, 5.2rem);
+		/* Capped by the column so the one-line name always fits its measure. */
+		font-size: min(clamp(2.05rem, 4.6vw, 5.2rem), 9cqw);
 		font-weight: 800;
 		line-height: 1;
 		white-space: nowrap;
@@ -357,7 +369,8 @@
 		letter-spacing: -0.02em;
 	}
 
-	/* One paragraph, two inline spans on a shared baseline. */
+	/* One paragraph, two inline spans on a shared baseline. The underline is
+	   painted by the phrase span itself, so it is exactly as wide as the text. */
 	.role-line {
 		margin: clamp(18px, 2.4vh, 28px) 0 0;
 		color: var(--ink);
@@ -368,46 +381,18 @@
 		white-space: nowrap;
 	}
 
-	.role-prefix,
-	.role-value {
-		font-family: var(--body);
-		font-size: inherit;
-		line-height: 1.35;
-		vertical-align: baseline;
-	}
-
 	.role-prefix {
 		color: var(--ink-2);
 		white-space: pre;
 	}
 
 	.role-value {
-		display: inline;
-		position: relative;
-		overflow: visible;
 		padding-bottom: 5px;
+		color: var(--ink);
 		background-image: linear-gradient(var(--accent), var(--accent));
 		background-repeat: no-repeat;
 		background-position: 0 100%;
 		background-size: 100% 2.5px;
-		transition: opacity 280ms ease;
-	}
-
-	.role-value.leaving {
-		opacity: 0;
-	}
-
-	.role-text {
-		animation: role-wipe 640ms var(--ease) both;
-	}
-
-	@keyframes role-wipe {
-		from {
-			clip-path: inset(-0.3em 100% -0.4em 0);
-		}
-		to {
-			clip-path: inset(-0.3em -0.1em -0.4em 0);
-		}
 	}
 
 	.hero__actions {
@@ -423,40 +408,62 @@
 		font-size: clamp(0.8rem, 1.04vw, 0.96rem);
 	}
 
+	/* Portrait plate: a hairline, a stone reveal, then the print. */
 	.hero__plate {
 		--py: 0;
-		position: relative;
-		overflow: hidden;
-		background: var(--ink);
+		display: grid;
+		padding-left: 9px;
 		border-left: 1px solid var(--rule-strong);
+		background: var(--stone);
 	}
 
-	.hero__plate img {
+	.hero__print {
+		position: relative;
+		overflow: hidden;
+		container-type: size;
+		background: #0c0e11;
+	}
+
+	/* The figure is placed from the floor up: the shoe line sits 93.9% down the
+	   photograph, so this leaves 32px of studio ground beneath it. */
+	.hero__print img {
+		--fig-h: max(106cqh, 141cqw);
 		position: absolute;
-		left: 0;
-		top: -7%;
-		width: 100%;
+		left: 50%;
+		bottom: calc(32px - 0.061 * var(--fig-h));
+		width: auto;
 		max-width: none;
-		height: 114%;
-		object-fit: cover;
-		object-position: 50% 30%;
-		transform: translate3d(0, calc(var(--py) * 6%), 0);
+		height: var(--fig-h);
+		aspect-ratio: 1600 / 2249;
+		filter: brightness(1.07) contrast(1.05);
+		transform: translate3d(-50%, calc(var(--py) * 22px), 0);
 		will-change: transform;
 	}
 
-	/* ---------- Shared small labels ---------- */
+	/* ---------- Section headers (About, Recent Recognition, Writing) ---------- */
 
-	.label {
-		color: var(--ink);
-		font-family: var(--display);
-		font-size: 1.02rem;
-		font-weight: 600;
-		letter-spacing: -0.015em;
-		line-height: 1.2;
+	.section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 12px 40px;
+		padding-bottom: clamp(20px, 2.4vw, 32px);
 	}
 
-	.label--oxide {
-		color: var(--oxide);
+	.section-title {
+		font-size: clamp(2.4rem, 5.6vw, 4.8rem);
+		font-weight: 800;
+		line-height: 0.96;
+	}
+
+	.section-head p {
+		max-width: 36ch;
+		margin: 0;
+	}
+
+	.rule--plate {
+		background: rgba(236, 234, 228, 0.55);
 	}
 
 	/* ---------- About ---------- */
@@ -470,6 +477,7 @@
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2vw, 32px);
 		align-items: start;
+		padding-top: clamp(28px, 3.6vw, 52px);
 	}
 
 	.about__left {
@@ -490,7 +498,7 @@
 	}
 
 	.thesis {
-		margin: 22px 0 0;
+		margin: 0;
 		color: var(--ink);
 		font-family: var(--display);
 		font-size: clamp(1.55rem, 2.85vw, 2.7rem);
@@ -553,6 +561,7 @@
 		grid-template-columns: 62fr 38fr;
 		column-gap: clamp(28px, 4.4vw, 72px);
 		align-items: end;
+		padding-top: clamp(28px, 3.6vw, 52px);
 	}
 
 	.stage {
@@ -652,7 +661,6 @@
 	}
 
 	.recognition__title {
-		margin-top: 18px;
 		font-size: clamp(1.9rem, 3.3vw, 3.1rem);
 		font-weight: 800;
 		line-height: 1.02;
@@ -678,6 +686,28 @@
 		padding-block: clamp(40px, 5.5vw, 80px) clamp(64px, 9vw, 128px);
 	}
 
+	/* Four honors, four equal cells: every row shares one height and each
+	   link sits on the cell's floor. */
+	@media (min-width: 860px) {
+		.honors .ledger {
+			grid-auto-rows: 1fr;
+		}
+
+		.honors .ledger-item {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.honors .ledger-item > .tlink {
+			margin-top: auto;
+		}
+
+		.honors .ledger-item > :nth-last-child(2) {
+			margin-bottom: 18px;
+		}
+	}
+
 	.honors__more {
 		margin-top: 28px;
 	}
@@ -685,27 +715,13 @@
 	/* ---------- Writing ---------- */
 
 	.writing {
-		padding-block: clamp(64px, 9vw, 128px);
+		padding-block: 0 clamp(64px, 9vw, 128px);
 	}
 
-	.writing__head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 12px 40px;
-		padding-bottom: clamp(20px, 2.4vw, 32px);
-	}
-
-	.writing__title {
-		font-size: clamp(2.4rem, 5.6vw, 4.8rem);
-		font-weight: 800;
-		line-height: 0.96;
-	}
-
-	.writing__head p {
-		max-width: 36ch;
-		margin: 0;
+	/* The single echo of the hero field: a quiet horizon above the section. */
+	.writing__horizon {
+		margin-bottom: clamp(40px, 5.4vw, 76px);
+		border-top: 1px solid var(--rule);
 	}
 
 	.writing__grid {
@@ -821,28 +837,34 @@
 
 		.hero__plate {
 			order: -1;
-			height: 44svh;
-			min-height: 280px;
+			height: 39svh;
+			min-height: 270px;
+			padding-left: 0;
 			border-left: 0;
 		}
 
-		.hero__plate img {
-			top: -8%;
-			height: 240%;
-			object-position: 50% 0;
-			transform: translate3d(0, calc(var(--py) * 3%), 0);
+		/* Head-and-shoulders crop with clear headroom above the hair. */
+		.hero__print img {
+			--fig-h: max(230cqh, 141cqw);
+			top: calc(-0.085 * var(--fig-h));
+			bottom: auto;
 		}
 
 		.hero__field {
-			display: block;
+			display: flex;
+			flex-direction: column;
 		}
 
 		.hero__channel {
-			display: none;
+			order: 2;
+			height: 124px;
+			border-top: 1px solid var(--rule);
+			border-bottom: 0;
 		}
 
 		.hero__copy {
-			padding: clamp(28px, 7vw, 44px) var(--gutter) clamp(36px, 9vw, 52px);
+			align-self: stretch;
+			padding: clamp(26px, 6.6vw, 44px) var(--edge) clamp(30px, 7.6vw, 48px);
 		}
 
 		.hero__title {
@@ -945,12 +967,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.hero__plate img {
-			transform: none;
-		}
-
-		.role-text {
-			animation: none;
+		.hero__print img {
+			transform: translate3d(-50%, 0, 0);
 		}
 	}
 </style>
