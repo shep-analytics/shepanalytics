@@ -593,17 +593,21 @@ section[id],
 	transform: none;
 }
 
-/* Photographs settle once inside their fixed frame. The action adds `armed`
-   itself, only while the frame is still below the fold, and the print is never
-   fully transparent. */
+/* Photographs unroll once inside their fixed frame, always at full strength. The
+   action adds `armed` itself, only while the frame is still below the fold, and
+   the covered part is the foot of the print, the last to scroll into view. */
+.rv-print > * {
+	clip-path: inset(0);
+}
+
 .rv-print.in > * {
 	transition:
 		transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
-		opacity 950ms cubic-bezier(0.22, 1, 0.36, 1);
+		clip-path 950ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rv-print.armed:not(.in) > * {
-	opacity: 0.3;
+	clip-path: inset(0 0 40% 0);
 	transform: scale(1.035);
 }
 
@@ -676,7 +680,7 @@ section[id],
 	.js .rv-rise,
 	.js .rv-fade,
 	.rv-print.armed:not(.in) > * {
-		opacity: 1;
+		clip-path: none;
 		transform: none;
 	}
 }
@@ -694,7 +698,7 @@ section[id],
 	}
 
 	.rv-print > * {
-		opacity: 1 !important;
+		clip-path: none !important;
 		transform: none !important;
 	}
 }

@@ -3,12 +3,13 @@
 	import { person, jsonLdScript } from '$lib/seo/person.js';
 	import { reveal, revealPrint } from '$lib/actions/reveal.js';
 
-	// Every role belongs to a room: changing the role is what moves the wall.
+	// Every role belongs to a room: changing the role is what moves the wall. The
+	// two rooms alternate, so every change of role slides it.
 	const roles = [
 		{ text: 'Physician building AI for healthcare', room: 'clinic' },
-		{ text: 'Clinical AI researcher', room: 'clinic' },
 		{ text: 'Healthcare technology founder', room: 'stage' },
-		{ text: 'Physician-engineer', room: 'clinic' }
+		{ text: 'Clinical AI researcher', room: 'clinic' },
+		{ text: 'Physician-engineer', room: 'stage' }
 	];
 	const rooms = [
 		{ id: 'clinic', label: 'Clinic' },
@@ -27,18 +28,18 @@
 	let hoverTimer;
 
 	let hero;
-	let roleView;
 	let phrases = [];
-	let ruleWidth;
+	let dwell;
+	let roleWidth;
 
 	let stageView = 'wide';
 
 	$: room = roles[roleIndex].room;
 	$: resting = held || hovering || focused || offscreen;
 
-	function fitRule() {
+	function fitRole() {
 		const phrase = phrases[roleIndex];
-		if (phrase) ruleWidth = `${phrase.getBoundingClientRect().width}px`;
+		if (phrase) roleWidth = `${phrase.getBoundingClientRect().width}px`;
 	}
 
 	function showRole(index) {
@@ -46,7 +47,7 @@
 		leavingIndex = roleIndex;
 		roleIndex = index;
 		turn += 1;
-		fitRule();
+		fitRole();
 	}
 
 	// The dwell marker's own animation is the clock, so what the visitor sees
@@ -85,13 +86,17 @@
 	}
 
 	onMount(() => {
-		// Refits the underline when the type itself changes size: webfont
+		// Refits the role and its underline when the type itself changes size: webfont
 		// arrival, window resize.
-		const sizer = new ResizeObserver(fitRule);
-		sizer.observe(roleView);
+		const sizer = new ResizeObserver(fitRole);
+		phrases.forEach((phrase) => sizer.observe(phrase));
 
 		const watcher = new IntersectionObserver(([entry]) => (offscreen = !entry.isIntersecting));
 		watcher.observe(hero);
+
+		// The first dwell starts with the page, not with the script. If it ran out
+		// before this component was listening, take the turn it announced.
+		if (turn === 0 && dwell.getAnimations().some((a) => a.playState === 'finished')) nextRole();
 
 		return () => {
 			clearTimeout(hoverTimer);
@@ -125,28 +130,28 @@
 
 				<p class="role-line">
 					<span class="sr-only"
-						>I'm a physician building AI for healthcare, a clinical AI researcher, a healthcare technology founder, and a physician-engineer.</span
+						>I'm a physician building AI for healthcare, a healthcare technology founder, a clinical AI researcher, and a physician-engineer.</span
 					>
 					<span class="role-row" aria-hidden="true">
 						<span class="role-prefix">I'm a</span>
-						<span class="role-value">
-							<span class="role-view" bind:this={roleView}>
+						<span class="role-value" style:width={roleWidth}>
+							<span class="role-view">
 								{#each roles as role, i}
 									<span
 										class="role-phrase"
 										class:current={i === roleIndex}
 										class:arriving={i === roleIndex && turn > 0}
-										class:leaving={i === leavingIndex}
-										bind:this={phrases[i]}>{role.text}</span
+										class:leaving={i === leavingIndex}><span bind:this={phrases[i]}>{role.text}</span></span
 									>
 								{/each}
 							</span>
-							<span class="role-rule" style:width={ruleWidth}>
+							<span class="role-rule">
 								{#key turn}
 									<span
 										class="role-dwell"
 										class:first={turn === 0}
 										class:resting
+										bind:this={dwell}
 										on:animationend={nextRole}
 									></span>
 								{/key}
@@ -291,7 +296,7 @@
 								alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award"
 								width="1600"
 								height="1200"
-								decoding="async"
+								decoding="sync"
 								aria-hidden={stageView === 'close' ? 'true' : undefined}
 							/>
 							<img
@@ -451,6 +456,7 @@
 
 	.hero {
 		--wall-ease: cubic-bezier(0.65, 0, 0.15, 1);
+		--wipe-ease: cubic-bezier(0.4, 0, 0.3, 1);
 		display: grid;
 		grid-template-columns: 42fr 58fr;
 		height: calc(100svh - var(--nav-h));
@@ -522,57 +528,63 @@
 		margin-right: 0.28em;
 	}
 
+	/* As wide as the current phrase; the text window and the underline both take
+	   their width from here, so they end at the same point even mid-change. */
 	.role-value {
 		position: relative;
+		flex: none;
+		transition: width 280ms var(--wipe-ease);
 	}
 
-	/* All phrases share one cell, so the window is always as wide as the longest
-	   and neither the outgoing nor the incoming phrase is ever cropped sideways. */
+	/* All phrases fill one cell on one baseline. A change of role is a single
+	   vertical edge crossing that cell: the new phrase is uncovered to its left
+	   while the old one is covered to its right, so nothing moves, overlaps or
+	   goes blank. */
 	.role-view {
 		display: grid;
-		justify-items: start;
+		grid-template-columns: minmax(0, 1fr);
 		height: 1.45em;
 		overflow: hidden;
 	}
 
 	.role-phrase {
 		grid-area: 1 / 1;
-		opacity: 0;
-		transform: translateY(108%);
+		visibility: hidden;
+	}
+
+	.role-phrase span {
+		display: inline-block;
 	}
 
 	.role-phrase.current {
-		opacity: 1;
-		transform: none;
+		visibility: visible;
 	}
 
 	.role-phrase.arriving {
-		animation: role-in 440ms cubic-bezier(0.16, 1, 0.3, 1);
+		animation: role-in 280ms var(--wipe-ease);
 	}
 
 	.role-phrase.leaving {
-		animation: role-out 440ms cubic-bezier(0.16, 1, 0.3, 1);
+		animation: role-out 280ms var(--wipe-ease);
 	}
 
 	@keyframes role-in {
 		from {
-			opacity: 0;
-			transform: translateY(108%);
+			clip-path: inset(0 100% 0 0);
 		}
 		to {
-			opacity: 1;
-			transform: none;
+			clip-path: inset(0);
 		}
 	}
 
 	@keyframes role-out {
 		from {
-			opacity: 1;
-			transform: none;
+			visibility: visible;
+			clip-path: inset(0);
 		}
 		to {
-			opacity: 0;
-			transform: translateY(-108%);
+			visibility: visible;
+			clip-path: inset(0 0 0 100%);
 		}
 	}
 
@@ -585,8 +597,7 @@
 		overflow: hidden;
 		background: var(--accent);
 		transform-origin: 0 50%;
-		transition: width 440ms cubic-bezier(0.16, 1, 0.3, 1);
-		animation: rule-draw 600ms var(--wall-ease) 1600ms backwards;
+		animation: rule-draw 600ms var(--wall-ease) 1100ms backwards;
 	}
 
 	@keyframes rule-draw {
@@ -595,25 +606,20 @@
 		}
 	}
 
-	/* The dwell marker: a small white gap, the wall in miniature, crossing the
-	   underline while a role is up. Reaching the end is what turns the role. */
+	/* The dwell marker: the underline is always one unbroken cobalt line, and a
+	   deeper cobalt fills it while a role is up. Full is what turns the role. */
 	.role-dwell {
 		position: absolute;
 		inset: 0;
-		transform: translateX(-8px);
-		animation: role-dwell 3800ms linear both;
+		background: #0b2a7a;
+		transform-origin: 0 50%;
+		animation: role-dwell 3400ms linear both;
 	}
 
-	.role-dwell::before {
-		content: '';
-		position: absolute;
-		inset: 0 auto 0 0;
-		width: 8px;
-		background: var(--paper);
-	}
-
+	/* The rooms finish unfolding at 1.6s; the wall first slides at 3.2s. */
 	.role-dwell.first {
-		animation-delay: 2200ms;
+		animation-duration: 1500ms;
+		animation-delay: 1700ms;
 	}
 
 	.role-dwell.resting {
@@ -622,10 +628,10 @@
 
 	@keyframes role-dwell {
 		from {
-			transform: translateX(-8px);
+			transform: scaleX(0);
 		}
 		to {
-			transform: translateX(100%);
+			transform: none;
 		}
 	}
 
@@ -783,8 +789,8 @@
 
 	.room {
 		--span: calc(100cqw - var(--gap));
-		/* A room at its widest. Photographs are sized to this and never rescale,
-		   so the wall glides across them instead of squeezing them. */
+		/* A room at its widest. Photographs are sized from this, not from the
+		   moving width, so the wall glides across them without squeezing them. */
 		--wide: calc(var(--span) * 0.72);
 		--undrawn: calc(100% * (1 - var(--draw)));
 		--folded: calc((100% - var(--line)) * (1 - var(--unfold)));
@@ -841,35 +847,39 @@
 			scale(calc(1.18 - 0.18 * var(--unfold)));
 	}
 
-	/* 1600 x 1200. Framed from its right-hand edge, just past Alex's shoulder, so
-	   the wall moving left uncovers the Top 20 badge while Alex stays put. It
-	   unfolds from the magenta backdrop. */
+	/* 1600 x 1200, framed twice and glided between as the wall moves. Lengths are
+	   in photograph pixels: --u is the size of one on screen, --right the pixel on
+	   the room's right-hand edge, --top the one on its top edge.
+	   Narrow: Alex and the trophy, between the badge (ends 607) and the man
+	   beside him (starts 905). Open: the whole badge (starts 188) and Alex.
+	   It unfolds from the magenta backdrop at 1135. */
 	.room--stage img {
-		--edge-narrow: 0.5875;
-		--edge-open: 0.5875;
-		--h: max(100cqh, var(--wide) * 1200 / 1600);
-		--w: calc(var(--h) * 1600 / 1200);
-		--edge-now: calc(var(--edge-narrow) + (var(--edge-open) - var(--edge-narrow)) * var(--open));
-		--x: clamp(var(--room) - var(--w), var(--room) - var(--w) * var(--edge-now), 0px);
-		--x-line: calc(var(--line) / 2 - var(--w) * 0.7094);
+		--narrow: calc(var(--span) - var(--wide));
+		--right-open: 918;
+		--span-open: 765;
+		--u-narrow: clamp(var(--narrow) / 298, 100cqh / 600, var(--narrow) / 222);
+		--u-open: max(100cqh / 1200, var(--wide) / 1600, min(var(--wide) / var(--span-open), 100cqh / 700));
+		--y-narrow: max(48cqh - 682 * var(--u-narrow), -485 * var(--u-narrow));
+		--y-open: max(47cqh - 640 * var(--u-open), -215 * var(--u-open), 100cqh - 1200 * var(--u-open));
+		--u: calc(var(--u-narrow) + (var(--u-open) - var(--u-narrow)) * var(--open));
+		--right: calc(905 + (var(--right-open) - 905) * var(--open));
+		--w: calc(1600 * var(--u));
+		--h: calc(1200 * var(--u));
+		--x: clamp(var(--room) - var(--w), var(--room) - var(--right) * var(--u), 0px);
+		--x-line: calc(var(--line) / 2 - 1135 * var(--u));
 		transform-origin: 70.94% 66%;
 		transform: translate(
 				calc(var(--x) * var(--unfold) + var(--x-line) * (1 - var(--unfold))),
-				calc((100cqh - var(--h)) * 0.35)
+				min(0px, var(--y-narrow) + (var(--y-open) - var(--y-narrow)) * var(--open))
 			)
 			scale(calc(1.3 - 0.3 * var(--unfold)));
 	}
 
 	/* Wide enough for the badge and both people: frame the pair whole. */
-	@container rooms (min-aspect-ratio: 6 / 5) {
+	@container rooms (min-aspect-ratio: 3 / 2) {
 		.room--stage img {
-			--edge-open: 0.71;
-		}
-	}
-
-	@container rooms (min-width: 480px) and (min-aspect-ratio: 11 / 10) {
-		.room--stage img {
-			--edge-open: 0.71;
+			--right-open: 1140;
+			--span-open: 970;
 		}
 	}
 
@@ -950,6 +960,7 @@
 	/* No tour, no intro: the finished picture, and rooms that switch at once. */
 	@media (prefers-reduced-motion: reduce) {
 		.rooms,
+		.role-value,
 		.role-rule,
 		.role-dwell,
 		.role-phrase.arriving,
