@@ -93,7 +93,7 @@
 		z-index: 200;
 		padding: 10px 14px;
 		background: var(--ink);
-		color: var(--stone);
+		color: var(--paper);
 		font-weight: 600;
 		text-decoration: none;
 	}
@@ -106,7 +106,7 @@
 		position: sticky;
 		top: 0;
 		z-index: 100;
-		background: var(--stone);
+		background: var(--paper);
 		border-bottom: 1px solid var(--rule);
 	}
 
@@ -240,7 +240,7 @@
 			height: calc(100dvh - var(--nav-h));
 			padding: 8px var(--edge) 32px;
 			overflow-y: auto;
-			background: var(--stone);
+			background: var(--paper);
 			border-top: 1px solid var(--rule);
 			animation: drawer-in 260ms var(--ease);
 		}

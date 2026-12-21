@@ -74,7 +74,7 @@
 		</div>
 	</section>
 
-	<section class="plate press" aria-labelledby="press-photo">
+	<section class="press" aria-labelledby="press-photo">
 		<figure class="wrap press__grid">
 			<a class="press__img" href="/assets/img/klas-hlth-2026-wide.jpg" target="_blank" rel="noopener noreferrer">
 				<img src="/assets/img/klas-hlth-2026-wide.jpg" alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award" width="1600" height="1200" loading="lazy" decoding="async" />
@@ -132,7 +132,7 @@
 	}
 
 	.press {
-		padding-block: clamp(40px, 6vw, 88px);
+		padding-block: 0 clamp(48px, 6.5vw, 96px);
 	}
 
 	.press__grid {
@@ -164,7 +164,7 @@
 		width: 40px;
 		height: 1px;
 		margin-block: 18px 16px;
-		background: var(--plate-underline);
+		background: var(--rule-strong);
 	}
 
 	.press__cap p {

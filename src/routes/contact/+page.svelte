@@ -220,8 +220,8 @@
 		</div>
 	</section>
 
-	<!-- ======= Why I Build (philosophy plate) ======= -->
-	<section class="plate philosophy" id="philosophy">
+	<!-- ======= Why I Build (philosophy) ======= -->
+	<section class="philosophy" id="philosophy">
 		<div class="wrap philo-grid">
 			<div class="philo-head">
 				<h2 class="chapter-title">Why I Build</h2>
@@ -385,8 +385,9 @@
 		margin-top: clamp(26px, 3vw, 38px);
 	}
 
-	/* ----- Philosophy plate ----- */
+	/* ----- Philosophy ----- */
 	.philosophy {
+		border-top: 1px solid var(--rule);
 		padding-block: clamp(56px, 8vw, 120px);
 	}
 
@@ -404,7 +405,7 @@
 	.philo-note {
 		max-width: 30ch;
 		margin-top: 12px;
-		color: var(--on-plate-2);
+		color: var(--ink-2);
 		font-size: 0.98rem;
 		line-height: 1.5;
 	}
@@ -419,12 +420,12 @@
 		width: 48px;
 		height: 1px;
 		margin-bottom: clamp(20px, 2.4vw, 30px);
-		background: var(--plate-underline);
+		background: var(--rule-strong);
 	}
 
 	.philo-quote {
 		margin: 0;
-		color: var(--on-plate);
+		color: var(--ink);
 		font-family: var(--serif);
 		font-size: clamp(1.7rem, 3.6vw, 3rem);
 		font-weight: 400;
@@ -435,7 +436,7 @@
 
 	.philo-prose {
 		margin-top: clamp(32px, 4vw, 56px);
-		color: var(--on-plate-2);
+		color: var(--ink-2);
 	}
 
 	@media (max-width: 859px) {

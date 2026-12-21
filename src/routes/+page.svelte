@@ -1,71 +1,103 @@
 <script>
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import { person, jsonLdScript } from '$lib/seo/person.js';
 	import { reveal, revealPrint } from '$lib/actions/reveal.js';
 
+	// Every role belongs to a room: changing the role is what moves the wall.
 	const roles = [
-		'Physician building AI for healthcare',
-		'Clinical AI researcher',
-		'Healthcare technology founder',
-		'Physician-engineer'
+		{ text: 'Physician building AI for healthcare', room: 'clinic' },
+		{ text: 'Clinical AI researcher', room: 'clinic' },
+		{ text: 'Healthcare technology founder', room: 'stage' },
+		{ text: 'Physician-engineer', room: 'clinic' }
+	];
+	const rooms = [
+		{ id: 'clinic', label: 'Clinic' },
+		{ id: 'stage', label: 'Stage' }
 	];
 
 	let roleIndex = 0;
-	let roleChanged = false;
-	let rolePhrase;
+	let leavingIndex = -1;
+	// Counts role changes; each one restarts the dwell marker.
+	let turn = 0;
+
+	let held = false;
+	let hovering = false;
+	let focused = false;
+	let offscreen = false;
+	let hoverTimer;
+
+	let hero;
+	let roleView;
+	let phrases = [];
 	let ruleWidth;
-	let roleTimer;
-	let roleSizer;
 
 	let stageView = 'wide';
 
-	let hero;
-	let plate;
-	let parallaxFrame = 0;
+	$: room = roles[roleIndex].room;
+	$: resting = held || hovering || focused || offscreen;
 
 	function fitRule() {
-		ruleWidth = `${rolePhrase.getBoundingClientRect().width}px`;
+		const phrase = phrases[roleIndex];
+		if (phrase) ruleWidth = `${phrase.getBoundingClientRect().width}px`;
 	}
 
+	function showRole(index) {
+		if (index === roleIndex) return;
+		leavingIndex = roleIndex;
+		roleIndex = index;
+		turn += 1;
+		fitRule();
+	}
+
+	// The dwell marker's own animation is the clock, so what the visitor sees
+	// under the role and when the role changes can never drift apart.
 	function nextRole() {
-		if (document.hidden) return;
-		roleChanged = true;
-		roleIndex = (roleIndex + 1) % roles.length;
+		showRole((roleIndex + 1) % roles.length);
 	}
 
-	function applyParallax() {
-		parallaxFrame = 0;
-		if (!hero || !plate) return;
-		const span = hero.offsetHeight || 1;
-		const progress = Math.min(1, Math.max(0, window.scrollY / span));
-		plate.style.setProperty('--py', progress.toFixed(4));
+	function openRoom(id) {
+		if (room !== id) showRole(roles.findIndex((role) => role.room === id));
 	}
 
-	function onScroll() {
-		if (!parallaxFrame) parallaxFrame = requestAnimationFrame(applyParallax);
+	// Clicking or tapping is a deliberate choice, so the tour holds there.
+	function chooseRoom(id) {
+		clearTimeout(hoverTimer);
+		openRoom(id);
+		held = true;
+	}
+
+	function enterRoom(event, id) {
+		if (event.pointerType !== 'mouse') return;
+		hovering = true;
+		clearTimeout(hoverTimer);
+		hoverTimer = setTimeout(() => openRoom(id), 100);
+	}
+
+	function leaveRooms() {
+		hovering = false;
+		clearTimeout(hoverTimer);
+	}
+
+	function focusRoom(event, id) {
+		if (!event.currentTarget.matches(':focus-visible')) return;
+		focused = true;
+		openRoom(id);
 	}
 
 	onMount(() => {
-		// Refits the underline whenever the phrase changes width: a new phrase,
-		// webfont arrival, window resize. Observers run before paint, so the
-		// underline starts moving in the frame the words change.
-		roleSizer = new ResizeObserver(fitRule);
-		roleSizer.observe(rolePhrase);
+		// Refits the underline when the type itself changes size: webfont
+		// arrival, window resize.
+		const sizer = new ResizeObserver(fitRule);
+		sizer.observe(roleView);
 
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const watcher = new IntersectionObserver(([entry]) => (offscreen = !entry.isIntersecting));
+		watcher.observe(hero);
 
-		roleTimer = setInterval(nextRole, 3400);
-		window.addEventListener('scroll', onScroll, { passive: true });
-		applyParallax();
-	});
-
-	onDestroy(() => {
-		clearInterval(roleTimer);
-		roleSizer?.disconnect();
-		if (typeof window !== 'undefined') {
-			window.removeEventListener('scroll', onScroll);
-			if (parallaxFrame) cancelAnimationFrame(parallaxFrame);
-		}
+		return () => {
+			clearTimeout(hoverTimer);
+			sizer.disconnect();
+			watcher.disconnect();
+		};
 	});
 </script>
 
@@ -82,12 +114,12 @@
 </svelte:head>
 
 <main id="main">
-	<!-- ======= Hero: 58 / 42 gallery monolith ======= -->
+	<!-- ======= Hero: Two Rooms ======= -->
 	<section id="hero" class="hero" bind:this={hero}>
 		<div class="hero__field">
 			<div class="hero__copy">
 				<h1 class="hero__title">
-					<span class="hero__name">Alex Sheppert<span class="hero__comma">,</span></span>
+					<span class="hero__name">Alex Sheppert<span class="sr-only">,</span></span>
 					<span class="hero__creds">DO, PhD, MBA</span>
 				</h1>
 
@@ -95,14 +127,32 @@
 					<span class="sr-only"
 						>I'm a physician building AI for healthcare, a clinical AI researcher, a healthcare technology founder, and a physician-engineer.</span
 					>
-					<span aria-hidden="true"
-						><span class="role-prefix">I'm a </span><span class="role-value"
-							><span class="role-phrase" bind:this={rolePhrase}>{roles[roleIndex]}</span
-							><span class="role-rule" style:width={ruleWidth}
-								>{#key roleIndex}{#if roleChanged}<span class="role-sheen"></span>{/if}{/key}</span
-							></span
-						></span
-					>
+					<span class="role-row" aria-hidden="true">
+						<span class="role-prefix">I'm a</span>
+						<span class="role-value">
+							<span class="role-view" bind:this={roleView}>
+								{#each roles as role, i}
+									<span
+										class="role-phrase"
+										class:current={i === roleIndex}
+										class:arriving={i === roleIndex && turn > 0}
+										class:leaving={i === leavingIndex}
+										bind:this={phrases[i]}>{role.text}</span
+									>
+								{/each}
+							</span>
+							<span class="role-rule" style:width={ruleWidth}>
+								{#key turn}
+									<span
+										class="role-dwell"
+										class:first={turn === 0}
+										class:resting
+										on:animationend={nextRole}
+									></span>
+								{/key}
+							</span>
+						</span>
+					</span>
 				</p>
 
 				<div class="hero__actions">
@@ -111,87 +161,126 @@
 					<a href="/blog" class="hero__link">Writing</a>
 					<a href="/patients" class="hero__link hero__link--arrow">For current patients</a>
 				</div>
+
+				<div class="tour" role="group" aria-label="Photo tour">
+					{#each rooms as { id, label }, i}
+						{#if i}<span class="tour__dot" aria-hidden="true">·</span>{/if}
+						<button type="button" class="tour__room" aria-pressed={room === id} on:click={() => chooseRoom(id)}>
+							<span class="tour__no">0{i + 1}</span>
+							{label}
+						</button>
+					{/each}
+					<button
+						type="button"
+						class="tour__toggle"
+						aria-label={held ? 'Play photo tour' : 'Pause photo tour'}
+						on:click={() => (held = !held)}
+					>
+						<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+							{#if held}
+								<path d="M2.5 1v10l8-5z" />
+							{:else}
+								<path d="M2 1h2.5v10H2zM7.5 1H10v10H7.5z" />
+							{/if}
+						</svg>
+					</button>
+				</div>
 			</div>
 		</div>
 
-		<div class="hero__plate" bind:this={plate}>
-			<div class="hero__print">
+		<div
+			class="rooms"
+			class:stage-open={room === 'stage'}
+			role="group"
+			aria-label="Two photographs of Alex Sheppert"
+			on:pointerleave={leaveRooms}
+		>
+			<button
+				type="button"
+				class="room room--clinic"
+				aria-pressed={room === 'clinic'}
+				on:click={() => chooseRoom('clinic')}
+				on:pointerenter={(event) => enterRoom(event, 'clinic')}
+				on:focus={(event) => focusRoom(event, 'clinic')}
+				on:blur={() => (focused = false)}
+			>
 				<img
-					src="/assets/img/hero-bg-alex-2.jpg"
-					alt="Alex Sheppert in a dark suit against a dark studio backdrop"
-					width="1600"
-					height="2249"
+					src="/assets/img/headshot-clinical.jpg"
+					alt="Alex Sheppert in a white coat in a sunlit clinic corridor"
+					width="933"
+					height="1400"
 					fetchpriority="high"
-					decoding="async"
+					decoding="sync"
+					draggable="false"
 				/>
-			</div>
+			</button>
+			<button
+				type="button"
+				class="room room--stage"
+				aria-pressed={room === 'stage'}
+				on:click={() => chooseRoom('stage')}
+				on:pointerenter={(event) => enterRoom(event, 'stage')}
+				on:focus={(event) => focusRoom(event, 'stage')}
+				on:blur={() => (focused = false)}
+			>
+				<img
+					src="/assets/img/klas-hlth-2026-close.jpg"
+					alt="Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
+					width="1600"
+					height="1200"
+					fetchpriority="high"
+					decoding="sync"
+					draggable="false"
+				/>
+			</button>
 		</div>
 	</section>
 
-	<!-- ======= About: asymmetric monograph spread ======= -->
+	<!-- ======= About: typographic spread ======= -->
 	<section id="about" class="about wrap">
 		<header class="section-head">
 			<h2 class="section-title rv-rise" use:reveal>About</h2>
 		</header>
 		<hr class="rule rule--ink rv-rule" use:reveal />
 
+		<p class="thesis" use:reveal>
+			Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
+			<span class="thesis__fix">I'm working to fix that.</span>
+		</p>
+
 		<div class="about__grid">
-			<div class="about__left">
-				<div class="about__frame rv-print" use:revealPrint>
-					<img
-						class="about__photo"
-						src="/assets/img/headshot-clinical.jpg"
-						alt="Alex Sheppert in a white coat at the clinic"
-						width="933"
-						height="1400"
-						loading="lazy"
-						decoding="async"
-					/>
-				</div>
-			</div>
-
-			<div class="about__right">
-				<p class="thesis" use:reveal>
-					Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
-					<span class="thesis__fix">I'm working to fix that.</span>
+			<div class="about__body">
+				<p>
+					I completed my DO and PhD simultaneously while building <a href="https://maticinside.ai/">Matic Inside</a>, a clinical AI company now helping physicians across the US reduce documentation burden. My research focuses on optimizing machine learning models and helping them generalize to clinical settings.
 				</p>
-
-				<hr class="rule rv-rule" use:reveal />
-
-				<div class="about__body">
-					<p>
-						I completed my DO and PhD simultaneously while building <a href="https://maticinside.ai/">Matic Inside</a>, a clinical AI company now helping physicians across the US reduce documentation burden. My research focuses on optimizing machine learning models and helping them generalize to clinical settings.
-					</p>
-					<p>
-						<strong>Currently:</strong> Internal Medicine resident at Salmon Creek, researching machine learning robustness in clinical applications, and advising healthcare AI startups from a technical standpoint.
-					</p>
-				</div>
-
-				<dl class="kv about__index">
-					<div><dt>Credentials</dt><dd>DO, PhD (AI), MBA</dd></div>
-					<div><dt>Location</dt><dd>Vancouver, WA</dd></div>
-					<div><dt>Specialty</dt><dd>Internal Medicine</dd></div>
-					<div><dt>Focus</dt><dd>Clinical AI Systems</dd></div>
-					<div><dt>Research</dt><dd>ML Generalization</dd></div>
-					<div>
-						<dt>Member</dt>
-						<dd>
-							<a href="https://councils.forbes.com/profile/Alexander-Sheppert-Founder-CTO-Resident-Internal-Medicine-Physician-Matic/7a750b68-cbe0-4865-b09a-84f88eb026cd">Forbes Tech Council</a>
-						</dd>
-					</div>
-				</dl>
+				<p>
+					<strong>Currently:</strong> Internal Medicine resident at Salmon Creek, researching machine learning robustness in clinical applications, and advising healthcare AI startups from a technical standpoint.
+				</p>
 			</div>
+
+			<dl class="kv about__index">
+				<div><dt>Credentials</dt><dd>DO, PhD (AI), MBA</dd></div>
+				<div><dt>Location</dt><dd>Vancouver, WA</dd></div>
+				<div><dt>Specialty</dt><dd>Internal Medicine</dd></div>
+				<div><dt>Focus</dt><dd>Clinical AI Systems</dd></div>
+				<div><dt>Research</dt><dd>ML Generalization</dd></div>
+				<div>
+					<dt>Member</dt>
+					<dd>
+						<a href="https://councils.forbes.com/profile/Alexander-Sheppert-Founder-CTO-Resident-Internal-Medicine-Physician-Matic/7a750b68-cbe0-4865-b09a-84f88eb026cd">Forbes Tech Council</a>
+					</dd>
+				</div>
+			</dl>
 		</div>
 	</section>
 
-	<!-- ======= Recent Recognition: obsidian gallery plate ======= -->
+	<!-- ======= Recent Recognition: wide stage print, then the ledger ======= -->
 	<section id="recognition" class="recognition">
-		<div class="plate recognition__plate">
-			<div class="wrap">
+		<div class="wrap recognition__lead">
 				<header class="section-head">
 					<h2 class="section-title rv-rise" use:reveal>Recent Recognition</h2>
 				</header>
-				<hr class="rule rule--plate rv-rule" use:reveal />
+				<hr class="rule rule--ink rv-rule" use:reveal />
 
 				<div class="recognition__grid">
 				<figure class="stage">
@@ -242,7 +331,6 @@
 					</p>
 				</div>
 				</div>
-			</div>
 		</div>
 
 		<div class="wrap honors">
@@ -337,101 +425,211 @@
 <style>
 	/* ---------- Hero ---------- */
 
-	/* The 53vw floor keeps the plate tall enough for the whole figure, hair to
-	   shoes, on short laptop windows. */
-	.hero {
-		display: grid;
-		grid-template-columns: 58fr 42fr;
-		min-height: max(calc(100svh - var(--nav-h)), 53vw);
-		border-bottom: 1px solid var(--rule);
+	/* Three clocks drive the whole stage, and every width, crop and offset below
+	   is derived from them:
+	   --open    0 = Clinic open, 1 = Stage open (where the wall stands)
+	   --draw    the two lines being drawn down the page
+	   --unfold  the lines opening out into photographs
+	   The resting values are the finished picture, so nothing waits on scripting. */
+	@property --open {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 0;
 	}
 
-	/* Identity block sits just above true centre. */
+	@property --draw {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 1;
+	}
+
+	@property --unfold {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 1;
+	}
+
+	.hero {
+		--wall-ease: cubic-bezier(0.65, 0, 0.15, 1);
+		display: grid;
+		grid-template-columns: 42fr 58fr;
+		height: calc(100svh - var(--nav-h));
+		min-height: 620px;
+		max-height: 860px;
+	}
+
+	/* Past the page's maximum measure the margin grows with the window; hold the
+	   copy at its 1440 width so the name never shrinks on a larger screen. */
+	@media (min-width: 1440px) {
+		.hero {
+			grid-template-columns: calc(var(--edge) + 482px) minmax(0, 1fr);
+		}
+	}
+
 	.hero__field {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		min-width: 0;
-		padding-block: 32px calc(32px + 9svh);
 	}
 
 	.hero__copy {
 		container-type: inline-size;
-		padding: 0 clamp(20px, 2vw, 32px) 0 var(--edge);
+		padding: 0 clamp(20px, 2.4vw, 40px) 0 var(--edge);
 	}
 
 	.hero__title {
-		/* Capped by the column so the one-line name always fits its measure. */
 		font-family: var(--display);
-		font-size: min(6.6rem, 12.4cqw);
+		font-size: min(6.4rem, 17.2cqw);
 		font-weight: 400;
 		letter-spacing: -0.02em;
 		line-height: 1;
 		white-space: nowrap;
 	}
 
+	.hero__name,
 	.hero__creds {
+		display: block;
+	}
+
+	.hero__creds {
+		margin-top: 0.62em;
 		color: var(--ink-2);
 		font-family: var(--body);
-		font-size: 0.36em;
-		font-weight: 400;
+		font-size: clamp(1.1rem, 5cqw, 1.7rem);
 		letter-spacing: -0.01em;
 	}
 
-	/* Prefix and phrase share one face, size, line height and baseline. The words
-	   swap in place; only the underline, a separate stroke below them, moves. */
+	/* ----- Role line ----- */
+
 	.role-line {
-		position: relative;
-		margin: clamp(18px, 2.6vh, 28px) 0 0;
+		margin: clamp(22px, 3.4vh, 34px) 0 0;
 		color: var(--ink);
-		font-family: var(--body);
-		font-size: clamp(1.1rem, 1.55vw, 1.42rem);
+		font-size: min(1.45rem, 4.5cqw);
 		font-weight: 500;
-		line-height: 1.35;
 		white-space: nowrap;
 	}
 
-	.role-prefix,
-	.role-value,
-	.role-phrase {
-		display: inline-block;
-		vertical-align: baseline;
+	.role-row {
+		display: inline-flex;
+		align-items: center;
+		height: 1.45em;
+		line-height: 1.45em;
 	}
 
 	.role-prefix {
 		color: var(--ink-2);
-		white-space: pre;
+		margin-right: 0.28em;
 	}
 
 	.role-value {
 		position: relative;
 	}
 
+	/* All phrases share one cell, so the window is always as wide as the longest
+	   and neither the outgoing nor the incoming phrase is ever cropped sideways. */
+	.role-view {
+		display: grid;
+		justify-items: start;
+		height: 1.45em;
+		overflow: hidden;
+	}
+
+	.role-phrase {
+		grid-area: 1 / 1;
+		opacity: 0;
+		transform: translateY(108%);
+	}
+
+	.role-phrase.current {
+		opacity: 1;
+		transform: none;
+	}
+
+	.role-phrase.arriving {
+		animation: role-in 440ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.role-phrase.leaving {
+		animation: role-out 440ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	@keyframes role-in {
+		from {
+			opacity: 0;
+			transform: translateY(108%);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes role-out {
+		from {
+			opacity: 1;
+			transform: none;
+		}
+		to {
+			opacity: 0;
+			transform: translateY(-108%);
+		}
+	}
+
 	.role-rule {
 		position: absolute;
-		bottom: -5px;
+		bottom: -4px;
 		left: 0;
 		width: 100%;
 		height: 2px;
 		overflow: hidden;
 		background: var(--accent);
-		transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+		transform-origin: 0 50%;
+		transition: width 440ms cubic-bezier(0.16, 1, 0.3, 1);
+		animation: rule-draw 600ms var(--wall-ease) 1600ms backwards;
 	}
 
-	/* A narrow highlight crosses the stroke once as it refits. */
-	.role-sheen {
+	@keyframes rule-draw {
+		from {
+			transform: scaleX(0);
+		}
+	}
+
+	/* The dwell marker: a small white gap, the wall in miniature, crossing the
+	   underline while a role is up. Reaching the end is what turns the role. */
+	.role-dwell {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(90deg, transparent 38%, rgba(243, 244, 242, 0.6) 50%, transparent 62%);
-		transform: translateX(-100%);
-		animation: role-sheen 380ms cubic-bezier(0.22, 1, 0.36, 1);
+		transform: translateX(-8px);
+		animation: role-dwell 3800ms linear both;
 	}
 
-	@keyframes role-sheen {
+	.role-dwell::before {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 8px;
+		background: var(--paper);
+	}
+
+	.role-dwell.first {
+		animation-delay: 2200ms;
+	}
+
+	.role-dwell.resting {
+		animation-play-state: paused;
+	}
+
+	@keyframes role-dwell {
+		from {
+			transform: translateX(-8px);
+		}
 		to {
 			transform: translateX(100%);
 		}
 	}
+
+	/* ----- Actions ----- */
 
 	/* One solid button; everything else is a plain underlined link. */
 	.hero__actions {
@@ -439,7 +637,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px 28px;
-		margin-top: clamp(32px, 4.8vh, 46px);
+		margin-top: clamp(30px, 4.8vh, 46px);
 	}
 
 	.hero__actions .btn {
@@ -476,96 +674,292 @@
 		transform: translateX(4px);
 	}
 
-	/* Too narrow for one row: patients get their own ruled line below. */
+	/* Too narrow for one row: patients get their own line below. */
 	@container (max-width: 560px) {
 		.hero__link--arrow {
-			flex-basis: 100%;
-			margin-top: 14px;
-			padding-top: 8px;
-			border-top: 1px solid var(--rule);
+			margin-right: 30%;
 		}
 	}
 
-	/* Opening sequence: the plate opens from a slight inset while the print
-	   settles, and the name, role and actions rise in turn. CSS only, so the
-	   final state never waits on scripting. */
-	.hero__title,
-	.role-line,
-	.hero__actions {
-		animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	/* ----- Room indicator ----- */
+
+	.tour {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: clamp(20px, 4vh, 44px);
+		color: var(--ink-2);
+		font-size: 0.9rem;
 	}
 
-	.role-line {
-		animation-delay: 90ms;
+	.tour button {
+		position: relative;
+		white-space: nowrap;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+		transition: color 240ms ease;
 	}
 
-	.hero__actions {
-		animation-delay: 180ms;
+	.tour__no {
+		margin-right: 0.25em;
+		font-variant-numeric: tabular-nums;
 	}
 
-	@keyframes hero-rise {
+	.tour button:hover,
+	.tour__room[aria-pressed='true'] {
+		color: var(--ink);
+	}
+
+	.tour__room::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 8px;
+		height: 2px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: 100% 50%;
+		transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.tour__room[aria-pressed='true']::after {
+		transform: scaleX(1);
+		transform-origin: 0 50%;
+	}
+
+	.tour .tour__toggle {
+		display: inline-grid;
+		place-items: center;
+		width: 44px;
+		margin-left: 2px;
+	}
+
+	.tour__toggle svg {
+		fill: currentColor;
+	}
+
+	/* ----- The two rooms ----- */
+
+	.rooms {
+		--gap: 10px;
+		--line: 10px;
+		--open: 0;
+		position: relative;
+		container: rooms / size;
+		min-width: 0;
+		overflow: hidden;
+		transition: --open 950ms var(--wall-ease);
+		animation:
+			lines-draw 380ms cubic-bezier(0.33, 0, 0.2, 1) backwards,
+			lines-unfold 1220ms var(--wall-ease) 380ms backwards;
+	}
+
+	.rooms.stage-open {
+		--open: 1;
+	}
+
+	@keyframes lines-draw {
 		from {
-			opacity: 0;
-			transform: translateY(10px);
-		}
-	}
-
-	@keyframes plate-open {
-		from {
-			clip-path: inset(7% 7% 7% 7%);
+			--draw: 0;
 		}
 		to {
-			clip-path: inset(0 0 0 0);
+			--draw: 1;
 		}
 	}
 
-	/* Portrait plate */
-	.hero__plate {
-		animation: plate-open 950ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-		--py: 0;
-		position: relative;
-		background: #0f100f;
+	@keyframes lines-unfold {
+		from {
+			--unfold: 0;
+		}
+		to {
+			--unfold: 1;
+		}
 	}
 
-	.hero__print {
+	.room {
+		--span: calc(100cqw - var(--gap));
+		/* A room at its widest. Photographs are sized to this and never rescale,
+		   so the wall glides across them instead of squeezing them. */
+		--wide: calc(var(--span) * 0.72);
+		--undrawn: calc(100% * (1 - var(--draw)));
+		--folded: calc((100% - var(--line)) * (1 - var(--unfold)));
+		position: absolute;
+		inset-block: 0;
+		width: var(--room);
+		padding: 0;
+		overflow: hidden;
+		border: 0;
+		border-radius: 0;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.room img {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: var(--w);
+		max-width: none;
+		height: var(--h);
+		object-fit: cover;
+		user-select: none;
+	}
+
+	/* The rooms open outward from the wall between them: the first line is the
+	   right-hand edge of the clinic, the second the left-hand edge of the stage.
+	   The flat colours are the photographs' own, there until the files arrive. */
+	.room--clinic {
+		--room: calc(var(--span) * (0.72 - 0.44 * var(--open)));
+		left: 0;
+		background: #d4ae82;
+		clip-path: inset(0 0 var(--undrawn) var(--folded));
+	}
+
+	.room--stage {
+		--room: calc(var(--span) * (0.28 + 0.44 * var(--open)));
+		right: 0;
+		background: #a3263f;
+		clip-path: inset(0 var(--folded) var(--undrawn) 0);
+	}
+
+	/* 933 x 1400. As the room narrows the print slides to keep the face centred
+	   (0.52 across). While unfolding it pulls back from the eyes. */
+	.room--clinic img {
+		--w: max(var(--wide), 100cqh * 933 / 1400);
+		--h: calc(var(--w) * 1400 / 933);
+		--x: clamp(var(--room) - var(--w), var(--room) / 2 - var(--w) * 0.52, 0px);
+		transform-origin: 49% 17.5%;
+		transform: translate(
+				calc(var(--x) - var(--w) * 0.052 * (1 - var(--unfold))),
+				calc((100cqh - var(--h)) * 0.08)
+			)
+			scale(calc(1.18 - 0.18 * var(--unfold)));
+	}
+
+	/* 1600 x 1200. Framed from its right-hand edge, just past Alex's shoulder, so
+	   the wall moving left uncovers the Top 20 badge while Alex stays put. It
+	   unfolds from the magenta backdrop. */
+	.room--stage img {
+		--edge-narrow: 0.5875;
+		--edge-open: 0.5875;
+		--h: max(100cqh, var(--wide) * 1200 / 1600);
+		--w: calc(var(--h) * 1600 / 1200);
+		--edge-now: calc(var(--edge-narrow) + (var(--edge-open) - var(--edge-narrow)) * var(--open));
+		--x: clamp(var(--room) - var(--w), var(--room) - var(--w) * var(--edge-now), 0px);
+		--x-line: calc(var(--line) / 2 - var(--w) * 0.7094);
+		transform-origin: 70.94% 66%;
+		transform: translate(
+				calc(var(--x) * var(--unfold) + var(--x-line) * (1 - var(--unfold))),
+				calc((100cqh - var(--h)) * 0.35)
+			)
+			scale(calc(1.3 - 0.3 * var(--unfold)));
+	}
+
+	/* Wide enough for the badge and both people: frame the pair whole. */
+	@container rooms (min-aspect-ratio: 6 / 5) {
+		.room--stage img {
+			--edge-open: 0.71;
+		}
+	}
+
+	@container rooms (min-width: 480px) and (min-aspect-ratio: 11 / 10) {
+		.room--stage img {
+			--edge-open: 0.71;
+		}
+	}
+
+	.room:focus-visible {
+		outline: none;
+	}
+
+	.room:focus-visible::after {
+		content: '';
 		position: absolute;
 		inset: 0;
-		overflow: hidden;
+		border: 3px solid var(--accent);
+		box-shadow: inset 0 0 0 2px var(--paper);
 	}
 
-	/* The print overhangs the top by exactly the parallax travel, so the drift
-	   never uncovers the plate. Anchored to the floor: the shoes keep the
-	   photograph's own ground beneath them. */
-	.hero__print img {
-		position: absolute;
-		inset: -14px 0 auto;
-		width: 100%;
-		max-width: none;
-		height: calc(100% + 14px);
-		object-fit: cover;
-		object-position: 50% 100%;
-		filter: brightness(1.07) contrast(1.05);
-		transform: translate3d(0, calc(var(--py) * 14px), 0);
-		animation: print-settle 950ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-	}
+	/* ----- Stacked: the rooms become a strip above the copy ----- */
 
-	@keyframes print-settle {
-		from {
-			scale: 1.04;
-		}
-		to {
-			scale: 1;
-		}
-	}
-
-	/* Ultrawide windows cannot hold the full figure: keep the head, crop the legs. */
-	@media (min-width: 860px) and (min-aspect-ratio: 9/4) {
+	@media (max-width: 1099px) {
 		.hero {
-			min-height: calc(100svh - var(--nav-h));
+			display: flex;
+			flex-direction: column;
+			height: auto;
+			min-height: 0;
+			max-height: none;
 		}
 
-		.hero__print img {
-			object-position: 50% 16%;
+		.rooms {
+			--gap: 6px;
+			--line: 6px;
+			order: -1;
+			flex: none;
+			height: clamp(340px, min(46vw, 48svh), 480px);
+		}
+
+		.room {
+			--wide: calc(var(--span) * 0.68);
+		}
+
+		.room--clinic {
+			--room: calc(var(--span) * (0.68 - 0.36 * var(--open)));
+		}
+
+		.room--stage {
+			--room: calc(var(--span) * (0.32 + 0.36 * var(--open)));
+		}
+
+		.hero__copy {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			padding-inline: var(--edge);
+		}
+
+		.hero__field {
+			padding-bottom: clamp(24px, 6vw, 44px);
+		}
+
+		.tour {
+			order: -1;
+			margin-top: 4px;
+		}
+
+		.tour .tour__toggle {
+			margin: 0 -16px 0 auto;
+		}
+
+		.hero__title {
+			margin-top: 12px;
+			font-size: min(5.6rem, 16.4cqw);
+		}
+
+		.hero__actions {
+			gap: 4px 24px;
+			margin-top: 28px;
+		}
+	}
+
+	/* No tour, no intro: the finished picture, and rooms that switch at once. */
+	@media (prefers-reduced-motion: reduce) {
+		.rooms,
+		.role-rule,
+		.role-dwell,
+		.role-phrase.arriving,
+		.role-phrase.leaving {
+			animation: none;
+			transition: none;
+		}
+
+		.tour .tour__toggle {
+			display: none;
 		}
 	}
 
@@ -594,51 +988,19 @@
 		margin: 0;
 	}
 
-	.rule--plate {
-		background: var(--plate-underline);
-	}
-
-	:global(.js) .rule--plate {
-		transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
 	/* ---------- About ---------- */
 
 	.about {
 		padding-block: clamp(48px, 5.2vw, 80px);
 	}
 
-	.about__grid {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: clamp(16px, 2vw, 32px);
-		align-items: start;
-		padding-top: clamp(24px, 2.6vw, 40px);
-	}
-
-	.about__left {
-		grid-column: 1 / span 4;
-	}
-
-	.about__right {
-		container-type: inline-size;
-		grid-column: 6 / -1;
-	}
-
-	.about__frame {
-		overflow: hidden;
-		background: var(--pressed);
-	}
-
-	.about__photo {
-		width: 100%;
-	}
-
 	.thesis {
 		margin: 0;
 		color: var(--ink);
 		font-family: var(--serif);
-		font-size: clamp(1.34rem, 2.26vw, 2.03rem);
+		max-width: 34em;
+		padding-block: clamp(28px, 3.6vw, 56px) clamp(32px, 4vw, 60px);
+		font-size: clamp(1.4rem, 2.7vw, 2.4rem);
 		font-weight: 400;
 		letter-spacing: -0.012em;
 		line-height: 1.34;
@@ -663,46 +1025,38 @@
 		background-size: 100% 1px;
 	}
 
-	.about__right .rule {
-		margin-top: clamp(32px, 4vw, 56px);
+	.about__grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: clamp(16px, 2vw, 32px);
+		row-gap: 32px;
+		align-items: start;
 	}
 
 	.about__body {
-		max-width: 68ch;
-		padding-top: clamp(22px, 2.4vw, 32px);
+		grid-column: 1 / span 6;
 	}
 
 	.about__index {
-		margin-top: clamp(24px, 2.6vw, 36px);
+		grid-column: 8 / -1;
 	}
 
-	/* Facts pair up where the column allows, keeping the table short beside the portrait. */
-	@container (min-width: 520px) {
+	@media (max-width: 859px) {
+		.about__body,
 		.about__index {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: clamp(16px, 2vw, 32px);
-		}
-
-		.about__index > div {
-			grid-template-columns: 5.6rem minmax(0, 1fr);
-			column-gap: 12px;
-		}
-
-		.about__index > div:nth-last-child(2) {
-			border-bottom: 1px solid var(--rule);
+			grid-column: 1 / -1;
 		}
 	}
 
 	/* ---------- Recognition ---------- */
 
-	.recognition__plate {
-		padding-block: clamp(48px, 5.2vw, 80px);
+	.recognition__lead {
+		padding-block: clamp(8px, 1vw, 16px) clamp(32px, 3.4vw, 52px);
 	}
 
 	.recognition__grid {
 		display: grid;
-		grid-template-columns: 62fr 38fr;
+		grid-template-columns: 65fr 35fr;
 		column-gap: clamp(28px, 4.4vw, 72px);
 		align-items: start;
 		padding-top: clamp(24px, 2.6vw, 40px);
@@ -715,9 +1069,8 @@
 
 	.stage__frame {
 		position: relative;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
-		background: #0b0d10;
 	}
 
 	.stage__print,
@@ -728,11 +1081,13 @@
 		height: 100%;
 	}
 
+	/* Sits low in the print: trims the black ceiling, keeps the stage floor. */
 	.stage__print img {
 		object-fit: cover;
+		object-position: 50% 60%;
 	}
 
-	/* The wide print stays solid underneath, so the dissolve never dips to black. */
+	/* The wide print stays solid underneath, so the dissolve never dips. */
 	.stage__close {
 		opacity: 0;
 		transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -762,7 +1117,7 @@
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--on-plate-2);
+		color: var(--ink-2);
 		font-family: var(--serif);
 		font-size: 1rem;
 		font-style: italic;
@@ -777,7 +1132,7 @@
 		position: absolute;
 		inset: auto 0 7px;
 		height: 2px;
-		background: var(--accent-on-plate);
+		background: var(--accent);
 		transform: scaleX(0);
 		transform-origin: 100% 50%;
 		transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -785,7 +1140,7 @@
 
 	.stage__switch button:hover,
 	.stage__switch button[aria-pressed='true'] {
-		color: var(--on-plate);
+		color: var(--ink);
 	}
 
 	.stage__switch button[aria-pressed='true']::after {
@@ -794,12 +1149,12 @@
 	}
 
 	.stage__switch button:focus-visible {
-		outline-color: var(--on-plate);
+		outline-color: var(--ink);
 	}
 
 	.stage__caption {
 		margin: 0;
-		color: var(--on-plate-2);
+		color: var(--ink-2);
 		font-size: 0.88rem;
 	}
 
@@ -819,7 +1174,7 @@
 		width: 64px;
 		height: 1px;
 		margin: clamp(22px, 2.6vw, 34px) 0;
-		background: var(--plate-underline);
+		background: var(--rule-strong);
 		transform-origin: 0 50%;
 	}
 
@@ -997,43 +1352,6 @@
 	/* ---------- Tablet & mobile ---------- */
 
 	@media (max-width: 859px) {
-		.hero {
-			display: flex;
-			flex-direction: column;
-			min-height: 0;
-		}
-
-		/* Above the hair down to the jacket hem. No parallax at this size. */
-		.hero__plate {
-			order: -1;
-			flex: none;
-			height: clamp(230px, 38svh, 400px);
-		}
-
-		.hero__print img {
-			inset: 0;
-			height: 100%;
-			object-position: 50% 16%;
-			transform: none;
-		}
-
-		.hero__field {
-			padding-block: clamp(26px, 7vw, 44px) clamp(28px, 7.4vw, 48px);
-		}
-
-		.hero__copy {
-			padding-inline: var(--edge);
-		}
-
-		.role-line {
-			font-size: clamp(0.88rem, 4vw, 1.42rem);
-		}
-
-		.hero__actions {
-			gap: 4px 24px;
-			margin-top: 28px;
-		}
-
 		.honor {
 			grid-template-columns: minmax(0, 1fr);
 			row-gap: 8px;
@@ -1042,10 +1360,6 @@
 		.honor > .tlink {
 			justify-self: start;
 			margin-top: 4px;
-		}
-
-		.about__right {
-			grid-column: 5 / -1;
 		}
 
 		.recognition__grid {
@@ -1073,49 +1387,9 @@
 	}
 
 	@media (max-width: 639px) {
-		.hero__title {
-			font-size: clamp(2.6rem, 14vw, 4.6rem);
-		}
-
-		.hero__creds {
-			display: block;
-			margin-top: 0.5em;
-		}
-
-		.hero__comma {
-			display: none;
-		}
-
-		.about__left,
-		.about__right {
-			grid-column: 1 / -1;
-		}
-
-		.about__right {
-			margin-top: 32px;
-		}
-
 		.stage__bar {
 			flex-direction: column;
 			align-items: flex-start;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.hero__title,
-		.role-line,
-		.hero__actions,
-		.hero__plate {
-			animation: none;
-		}
-
-		.hero__print img {
-			animation: none;
-			transform: none;
-		}
-
-		.role-rule {
-			transition: none;
 		}
 	}
 </style>

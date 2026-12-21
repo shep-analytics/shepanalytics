@@ -491,7 +491,7 @@
 		position: sticky;
 		top: var(--nav-h);
 		z-index: 50;
-		background: var(--stone);
+		background: var(--paper);
 		border-bottom: 1px solid var(--rule);
 	}
 

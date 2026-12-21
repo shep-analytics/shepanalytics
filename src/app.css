@@ -1,21 +1,16 @@
-/* Meridian Gallery — shared system for every route.
-   One cool mineral-paper canvas, hairlines instead of cards, obsidian plates for dark photography. */
+/* Two Rooms — shared system for every route.
+   One pure white canvas, hairlines instead of cards, colour only from the photographs. */
 
 :root {
-	--stone: #f3f4f2;
-	--pressed: #e6e8e5;
-	--rule: rgba(18, 21, 25, 0.14);
+	--paper: #ffffff;
+	/* A barely-there divider tone, for the rare surface that needs one. */
+	--tint: #f7f8fa;
+	--rule: rgba(18, 21, 25, 0.12);
 	--rule-strong: rgba(18, 21, 25, 0.82);
 	--ink: #121519;
-	--ink-2: #4a5258;
-	/* Ultramarine is reserved for underlines: role line, active nav, links. */
+	--ink-2: #525860;
+	/* Clinical Cobalt is reserved for underlines: role line, active nav, links. */
 	--accent: #1448c8;
-	/* The same ultramarine lifted until it reads as a stroke on the obsidian plate. */
-	--accent-on-plate: #5b82f0;
-	--plate: #101615;
-	--on-plate: #f3f4f2;
-	--on-plate-2: rgba(243, 244, 242, 0.74);
-	--plate-underline: rgba(243, 244, 242, 0.55);
 
 	--display: 'Libre Caslon Display', 'Big Caslon', 'Baskerville', Georgia, serif;
 	--serif: 'Libre Caslon Text', 'Baskerville', Georgia, serif;
@@ -36,14 +31,14 @@
 }
 
 html {
-	background: var(--stone);
+	background: var(--paper);
 	-webkit-text-size-adjust: 100%;
 	scroll-behavior: smooth;
 }
 
 body {
 	margin: 0;
-	background: var(--stone);
+	background: var(--paper);
 	color: var(--ink-2);
 	font-family: var(--body);
 	font-size: 1.0625rem;
@@ -112,7 +107,7 @@ a:hover {
 
 ::selection {
 	background: var(--ink);
-	color: var(--stone);
+	color: var(--paper);
 }
 
 section[id],
@@ -528,7 +523,7 @@ section[id],
 
 .btn:hover,
 .btn:focus-visible {
-	color: var(--stone);
+	color: var(--paper);
 }
 
 .btn:hover::before,
@@ -541,7 +536,7 @@ section[id],
 }
 
 .btn--solid {
-	color: var(--stone);
+	color: var(--paper);
 }
 
 .btn--solid::before {
@@ -568,39 +563,6 @@ section[id],
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px;
-}
-
-/* ---------- Bands & plates ---------- */
-
-.band {
-	background: var(--pressed);
-	border-block: 1px solid var(--rule);
-}
-
-.plate {
-	background: var(--plate);
-	color: var(--on-plate-2);
-}
-
-.plate h1,
-.plate h2,
-.plate h3,
-.plate h4,
-.plate strong {
-	color: var(--on-plate);
-}
-
-.plate a {
-	color: var(--on-plate);
-	text-decoration-color: var(--plate-underline);
-}
-
-.plate a:hover {
-	color: #fff;
-}
-
-.plate .tlink {
-	background-image: linear-gradient(var(--plate-underline), var(--plate-underline));
 }
 
 .prose {
