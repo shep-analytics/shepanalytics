@@ -1,8 +1,7 @@
 <script>
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, tick } from 'svelte';
 	import { person, jsonLdScript } from '$lib/seo/person.js';
 	import { reveal } from '$lib/actions/reveal.js';
-	import KineticRibbon from '$lib/components/KineticRibbon.svelte';
 
 	const roles = [
 		'Physician building AI for healthcare',
@@ -12,8 +11,7 @@
 	];
 
 	let roleIndex = 0;
-	let activeRole = roles[0];
-	let roleEl;
+	let roleRule;
 	let roleTimer;
 
 	let stageView = 'wide';
@@ -21,21 +19,35 @@
 	let hero;
 	let plate;
 	let parallaxFrame = 0;
-	let reducedMotion = false;
 
-	// Atomic swap: one text node is replaced in place, so a complete phrase is on
-	// the baseline in every frame. The new phrase arrives in cobalt and settles
-	// to ink while its underline is drawn left to right beneath it. The contour
-	// field morphs to the role's surface on the same tick.
-	function nextRole() {
-		roleIndex = (roleIndex + 1) % roles.length;
-		activeRole = roles[roleIndex];
-		roleEl?.animate?.([{ color: '#1652e0' }, { color: '#111214' }], { duration: 420, easing: 'ease-in' });
-		roleEl?.animate?.([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-			duration: 380,
-			easing: 'cubic-bezier(0.3, 0, 0.15, 1)',
-			pseudoElement: '::after'
+	// The underline retracts to the right beneath the outgoing phrase, the text
+	// node is replaced in one step, and the underline redraws at the new width.
+	// The words never fade, move or recolour, so every frame reads as a sentence.
+	async function nextRole() {
+		if (document.hidden) return;
+		const rule = roleRule;
+		if (!rule?.animate) return;
+
+		const retract = rule.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], {
+			duration: 170,
+			easing: 'cubic-bezier(0.5, 0, 0.9, 0.4)',
+			fill: 'forwards'
 		});
+		try {
+			await retract.finished;
+		} catch {
+			return;
+		}
+
+		roleIndex = (roleIndex + 1) % roles.length;
+		await tick();
+		rule.style.transformOrigin = '0 50%';
+		const draw = rule.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+			duration: 280,
+			easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)'
+		});
+		retract.cancel();
+		draw.onfinish = () => (rule.style.transformOrigin = '');
 	}
 
 	function applyParallax() {
@@ -51,8 +63,7 @@
 	}
 
 	onMount(() => {
-		reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reducedMotion) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 		roleTimer = setInterval(nextRole, 3400);
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -84,28 +95,23 @@
 	<!-- ======= Hero: 58 / 42 gallery monolith ======= -->
 	<section id="hero" class="hero" bind:this={hero}>
 		<div class="hero__field">
-			<div class="hero__channel">
-				<KineticRibbon variant="field" seed={0.4} phase={roleIndex} />
-			</div>
-
 			<div class="hero__copy">
 				<h1 class="hero__title">
-					<span class="hero__name">Alex Sheppert</span><span class="hero__creds"
-						><span class="hero__comma">, </span>DO, PhD, MBA</span
-					>
+					<span class="hero__name">Alex Sheppert<span class="hero__comma">,</span></span>
+					<span class="hero__creds">DO, PhD, MBA</span>
 				</h1>
 
 				<p class="role-line">
-					<span class="role-prefix">I'm a </span><span class="role-value" aria-live="polite" bind:this={roleEl}
-						>{activeRole}</span
+					<span class="role-prefix">I'm a </span><span class="role-value" aria-live="polite"
+						>{roles[roleIndex]}<span class="role-rule" aria-hidden="true" bind:this={roleRule}></span></span
 					>
 				</p>
 
 				<div class="hero__actions">
 					<a href="/contact" class="btn btn--solid">Work with me</a>
-					<a href="/resume" class="btn">Resume</a>
-					<a href="/blog" class="btn">Writing</a>
-					<a href="/patients" class="hero__quiet">For current patients</a>
+					<a href="/resume" class="hero__link">Resume</a>
+					<a href="/blog" class="hero__link">Writing</a>
+					<a href="/patients" class="hero__link hero__link--arrow">For current patients</a>
 				</div>
 			</div>
 		</div>
@@ -249,7 +255,6 @@
 					<p class="honor__kicker">D CEO · 2027 Dallas 500</p>
 					<div class="honor__main">
 						<h3 class="honor__title">Emerging Leader, D&nbsp;CEO 2027 Dallas 500</h3>
-						<p>I was also named an Emerging Leader on D&nbsp;CEO's 2027 Dallas 500.</p>
 					</div>
 					<a class="tlink tlink--out" href="https://www.dmagazine.com/business-economy/2026/11/d-ceo-releases-the-2027-dallas-500/" target="_blank" rel="noopener noreferrer">Dallas 500</a>
 				</article>
@@ -266,7 +271,7 @@
 					<p class="honor__kicker">Invited talk · athenahealth Thrive 2026</p>
 					<div class="honor__main">
 						<h3 class="honor__title">“Unlocking athenahealth APIs to Power AI-Native Care”</h3>
-						<p>athenahealth Thrive (with M. Jordon Brooks, Catalyst Health Group), 2026.</p>
+						<p>With M. Jordon Brooks, Catalyst Health Group.</p>
 					</div>
 					<a class="tlink tlink--out" href="https://www.linkedin.com/posts/maticinside_m-jordon-brooks-svp-product-solutions-at-activity-7525937950765895681-HbZ8" target="_blank" rel="noopener noreferrer">Thrive talk</a>
 				</article>
@@ -286,10 +291,6 @@
 
 	<!-- ======= Writing: featured lead + editorial columns ======= -->
 	<section id="blog" class="writing wrap">
-		<div class="writing__horizon">
-			<KineticRibbon variant="echo" height={72} seed={4.1} />
-		</div>
-
 		<header class="section-head">
 			<h2 class="section-title rv-rise" use:reveal>Writing</h2>
 			<p>Short reads on clinical informatics, AI research, and building real-world products.</p>
@@ -339,57 +340,56 @@
 <style>
 	/* ---------- Hero ---------- */
 
+	/* The 53vw floor keeps the plate tall enough for the whole figure, hair to
+	   shoes, on short laptop windows. */
 	.hero {
 		display: grid;
 		grid-template-columns: 58fr 42fr;
-		min-height: calc(100svh - var(--nav-h));
+		min-height: max(calc(100svh - var(--nav-h)), 53vw);
 		border-bottom: 1px solid var(--rule);
 	}
 
-	/* Contour field, name, role and actions are one figure, centred as a unit in
-	   the column and hung from the same left edge. */
+	/* Identity block sits just above true centre. */
 	.hero__field {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		min-width: 0;
-		padding-block: 32px;
-	}
-
-	.hero__channel {
-		height: clamp(180px, 32svh, 320px);
-		margin-left: var(--edge);
+		padding-block: 32px calc(32px + 9svh);
 	}
 
 	.hero__copy {
 		container-type: inline-size;
-		padding: clamp(24px, 3.4svh, 34px) clamp(20px, 2vw, 32px) 0 var(--edge);
+		padding: 0 clamp(20px, 2vw, 32px) 0 var(--edge);
 	}
 
 	.hero__title {
 		/* Capped by the column so the one-line name always fits its measure. */
-		font-family: var(--serif);
-		font-size: min(clamp(2.3rem, 6vw, 6.4rem), 11.1cqw);
-		font-weight: 500;
-		letter-spacing: -0.035em;
+		font-family: var(--display);
+		font-size: min(6.6rem, 12.4cqw);
+		font-weight: 400;
+		letter-spacing: -0.02em;
 		line-height: 1;
 		white-space: nowrap;
 	}
 
+	.hero__comma {
+		margin-left: -0.04em;
+	}
+
 	.hero__creds {
-		color: #535b68;
+		color: var(--ink-2);
 		font-family: var(--body);
-		font-size: 0.4em;
+		font-size: 0.36em;
 		font-weight: 400;
 		letter-spacing: -0.01em;
-		margin-left: 0.1em;
 	}
 
 	/* Prefix and phrase are identical boxes: same face, size, line height and
 	   baseline. The underline is a separate stroke below the phrase. */
 	.role-line {
-		margin: clamp(16px, 2.2vh, 24px) 0 0;
-		color: #111214;
+		margin: clamp(18px, 2.6vh, 28px) 0 0;
+		color: var(--ink);
 		font-family: var(--body);
 		font-size: clamp(1.1rem, 1.55vw, 1.42rem);
 		font-weight: 500;
@@ -412,126 +412,104 @@
 		position: relative;
 	}
 
-	.role-value::after {
-		content: '';
+	.role-rule {
 		position: absolute;
-		inset: auto 0 -4px;
+		inset: auto 0 -5px;
 		height: 2px;
-		background: #1652e0;
-		transform-origin: 0 50%;
+		background: var(--accent);
+		transform-origin: 100% 50%;
 	}
 
-	/* One obsidian primary, two stone tabs seated on an ink edge, one quiet link. */
+	/* One solid button; everything else is a plain underlined link. */
 	.hero__actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px;
-		margin-top: clamp(28px, 4.2vh, 40px);
+		gap: 10px 28px;
+		margin-top: clamp(32px, 4.8vh, 46px);
 	}
 
 	.hero__actions .btn {
-		flex: 0 0 auto;
 		min-height: 48px;
-		padding-inline: 24px;
-		border: 0;
-		background: #dfdbd1;
-		box-shadow: inset 0 -2px 0 rgba(18, 21, 25, 0.5);
-		font-size: 0.95rem;
-		transition:
-			transform 260ms var(--ease),
-			background-color 260ms ease,
-			box-shadow 260ms ease;
-	}
-
-	.hero__actions .btn:not(.btn--solid)::before {
-		content: none;
-	}
-
-	.hero__actions .btn:hover,
-	.hero__actions .btn:focus-visible {
-		transform: translateY(-2px);
-	}
-
-	.hero__actions .btn:not(.btn--solid):hover,
-	.hero__actions .btn:not(.btn--solid):focus-visible {
-		background: #e6e3da;
-		box-shadow:
-			inset 0 -2px 0 var(--accent),
-			0 10px 18px -12px rgba(18, 21, 25, 0.45);
-		color: var(--ink);
-	}
-
-	.hero__actions .btn--solid {
 		padding-inline: 28px;
-		background: #111214;
-		box-shadow: none;
 	}
 
-	.hero__actions .btn--solid::before {
-		background: #111214;
-	}
-
-	.hero__actions .btn:active {
-		transform: none;
-	}
-
-	.hero__quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45em;
-		min-height: 46px;
-		margin-left: 14px;
-		color: var(--ink-2);
-		font-size: 0.93rem;
+	.hero__link {
+		display: inline-block;
+		line-height: 44px;
+		color: var(--ink);
+		font-size: 0.95rem;
 		font-weight: 500;
-		text-decoration: none;
+		text-decoration-color: rgba(18, 21, 25, 0.3);
+		text-underline-offset: 0.42em;
 		white-space: nowrap;
 	}
 
-	.hero__quiet::after {
+	.hero__link:hover,
+	.hero__link:focus-visible {
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 1px;
+	}
+
+	.hero__link--arrow::after {
 		content: '\2192';
-		color: var(--accent);
+		/* inline-block keeps the link's underline off the arrow */
+		display: inline-block;
+		margin-left: 0.45em;
 		transition: transform 260ms var(--ease);
 	}
 
-	.hero__quiet:hover {
-		color: var(--ink);
-	}
-
-	.hero__quiet:hover::after {
+	.hero__link--arrow:hover::after {
 		transform: translateX(4px);
 	}
 
-	/* Portrait plate: one hairline, then the print directly against it. */
+	/* Portrait plate */
 	.hero__plate {
 		--py: 0;
-		display: grid;
-		border-left: 1px solid var(--rule-strong);
-		background: #0c0e11;
+		position: relative;
+		background: #0f100f;
 	}
 
 	.hero__print {
-		position: relative;
+		position: absolute;
+		inset: 0;
 		overflow: hidden;
-		container-type: size;
-		background: #0c0e11;
 	}
 
-	/* The figure is placed from the floor up: the shoe line sits 93.9% down the
-	   photograph, so this leaves 32px of studio ground beneath it. */
+	/* The print overhangs the top by exactly the parallax travel, so the drift
+	   never uncovers the plate. Anchored to the floor: the shoes keep the
+	   photograph's own ground beneath them. */
 	.hero__print img {
-		--fig-h: max(106cqh, 141cqw);
 		position: absolute;
-		left: 50%;
-		bottom: calc(32px - 0.061 * var(--fig-h));
-		width: auto;
+		inset: -14px 0 auto;
+		width: 100%;
 		max-width: none;
-		height: var(--fig-h);
-		aspect-ratio: 1600 / 2249;
+		height: calc(100% + 14px);
+		object-fit: cover;
+		object-position: 50% 100%;
 		filter: brightness(1.07) contrast(1.05);
-		transform: translate3d(-50%, calc(var(--py) * 22px), 0);
-		will-change: transform;
+		transform: translate3d(0, calc(var(--py) * 14px), 0);
+		animation: print-settle 1400ms cubic-bezier(0.2, 0.6, 0.2, 1) both;
+	}
+
+	@keyframes print-settle {
+		from {
+			scale: 1.03;
+		}
+		to {
+			scale: 1;
+		}
+	}
+
+	/* Ultrawide windows cannot hold the full figure: keep the head, crop the legs. */
+	@media (min-width: 860px) and (min-aspect-ratio: 9/4) {
+		.hero {
+			min-height: calc(100svh - var(--nav-h));
+		}
+
+		.hero__print img {
+			object-position: 50% 16%;
+		}
 	}
 
 	/* ---------- Section headers (About, Recent Recognition, Writing) ---------- */
@@ -547,10 +525,10 @@
 
 	/* Editorial scale: the hero name stays the one display-size line. */
 	.section-title {
-		font-family: var(--serif);
-		font-size: clamp(2.4rem, 3.9vw, 3.5rem);
-		font-weight: 500;
-		letter-spacing: -0.03em;
+		font-family: var(--display);
+		font-size: clamp(2.5rem, 4vw, 3.6rem);
+		font-weight: 400;
+		letter-spacing: -0.015em;
 		line-height: 1;
 	}
 
@@ -560,7 +538,7 @@
 	}
 
 	.rule--plate {
-		background: rgba(236, 234, 228, 0.55);
+		background: var(--plate-underline);
 	}
 
 	/* ---------- About ---------- */
@@ -598,29 +576,29 @@
 		margin: 0;
 		color: var(--ink);
 		font-family: var(--serif);
-		font-size: clamp(1.72rem, 2.9vw, 2.6rem);
+		font-size: clamp(1.34rem, 2.26vw, 2.03rem);
 		font-weight: 400;
-		letter-spacing: -0.022em;
-		line-height: 1.18;
+		letter-spacing: -0.012em;
+		line-height: 1.34;
 		text-wrap: pretty;
 	}
 
 	.thesis__fix {
 		white-space: nowrap;
 		padding-bottom: 0.08em;
-		background-image: linear-gradient(var(--accent), var(--accent));
+		background-image: linear-gradient(var(--ink), var(--ink));
 		background-repeat: no-repeat;
 		background-position: 0 100%;
-		background-size: 100% 2px;
+		background-size: 100% 1px;
 	}
 
 	:global(.js) .thesis .thesis__fix {
-		background-size: 0% 2px;
+		background-size: 0% 1px;
 		transition: background-size 1000ms var(--ease) 450ms;
 	}
 
 	:global(.js) .thesis:global(.in) .thesis__fix {
-		background-size: 100% 2px;
+		background-size: 100% 1px;
 	}
 
 	.about__right .rule {
@@ -642,7 +620,7 @@
 
 	.about__lead p {
 		margin-top: 8px;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.96rem;
 		line-height: 1.5;
 	}
@@ -657,7 +635,7 @@
 		display: grid;
 		grid-template-columns: 62fr 38fr;
 		column-gap: clamp(28px, 4.4vw, 72px);
-		align-items: end;
+		align-items: start;
 		padding-top: clamp(24px, 2.6vw, 40px);
 	}
 
@@ -753,25 +731,23 @@
 		font-size: 0.88rem;
 	}
 
-	.recognition__text {
-		padding-bottom: 56px;
-	}
-
 	.recognition__title {
 		font-family: var(--serif);
-		font-size: clamp(2rem, 3.1vw, 2.8rem);
-		font-weight: 500;
+		font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+		font-weight: 400;
 		font-variant-numeric: lining-nums;
-		letter-spacing: -0.025em;
-		line-height: 1.04;
+		letter-spacing: -0.015em;
+		line-height: 1.2;
+		/* Trim the half-leading so the cap line meets the top of the photo. */
+		margin-top: -0.1em;
 	}
 
 	.recognition__rule {
 		display: block;
 		width: 64px;
-		height: 2px;
+		height: 1px;
 		margin: clamp(22px, 2.6vw, 34px) 0;
-		background: var(--oxide);
+		background: var(--plate-underline);
 		transform-origin: 0 50%;
 	}
 
@@ -803,7 +779,7 @@
 
 	.honor__kicker {
 		margin: 0;
-		color: var(--oxide);
+		color: var(--ink-2);
 		font-size: 0.88rem;
 		font-weight: 600;
 		line-height: 1.4;
@@ -811,11 +787,11 @@
 
 	.honor__title {
 		font-family: var(--serif);
-		font-size: clamp(1.28rem, 1.7vw, 1.55rem);
-		font-weight: 500;
+		font-size: clamp(1.14rem, 1.5vw, 1.36rem);
+		font-weight: 400;
 		font-variant-numeric: lining-nums;
-		letter-spacing: -0.014em;
-		line-height: 1.2;
+		letter-spacing: -0.008em;
+		line-height: 1.32;
 		text-wrap: pretty;
 	}
 
@@ -837,13 +813,7 @@
 	/* ---------- Writing ---------- */
 
 	.writing {
-		padding-block: 0 clamp(52px, 5.6vw, 84px);
-	}
-
-	/* The single echo of the hero field: a quiet horizon above the section. */
-	.writing__horizon {
-		margin-bottom: clamp(32px, 3.2vw, 48px);
-		border-top: 1px solid var(--rule);
+		padding-block: clamp(24px, 2.6vw, 40px) clamp(52px, 5.6vw, 84px);
 	}
 
 	.writing__grid {
@@ -864,29 +834,31 @@
 
 	.essay h3 {
 		font-family: var(--serif);
-		font-size: clamp(1.42rem, 2vw, 1.8rem);
-		font-weight: 500;
-		letter-spacing: -0.018em;
-		line-height: 1.16;
-		transition: color 200ms ease;
+		font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 1.28;
 	}
 
 	.essay:hover h3,
 	.essay:focus-visible h3 {
-		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.16em;
 	}
 
 	.essay__meta {
 		display: flex;
 		gap: 0.9em;
 		margin: 0 0 14px;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.88rem;
 		font-weight: 600;
 	}
 
 	.essay__meta span:first-child {
-		color: var(--accent);
+		color: var(--ink);
 	}
 
 	.essay__dek {
@@ -918,9 +890,9 @@
 	}
 
 	.essay--lead h3 {
-		font-size: clamp(2.1rem, 4vw, 3.6rem);
-		letter-spacing: -0.03em;
-		line-height: 1.01;
+		font-size: clamp(1.85rem, 3.3vw, 2.95rem);
+		letter-spacing: -0.02em;
+		line-height: 1.14;
 	}
 
 	.essay--lead .essay__dek {
@@ -949,15 +921,6 @@
 		border-top: 1px solid var(--rule);
 	}
 
-	/* Narrow desktop columns: the quiet link takes its own line rather than
-	   wrapping with an indent. */
-	@media (max-width: 1199px) {
-		.hero__quiet {
-			flex-basis: 100%;
-			margin-left: 0;
-		}
-	}
-
 	/* ---------- Tablet & mobile ---------- */
 
 	@media (max-width: 859px) {
@@ -967,55 +930,35 @@
 			min-height: 0;
 		}
 
+		/* Above the hair down to the jacket hem. No parallax at this size. */
 		.hero__plate {
 			order: -1;
-			height: 30svh;
-			min-height: 220px;
-			border-left: 0;
+			flex: none;
+			height: clamp(230px, 38svh, 400px);
 		}
 
-		/* Head-and-shoulders crop with clear headroom above the hair. */
 		.hero__print img {
-			--fig-h: max(230cqh, 141cqw);
-			top: calc(-0.085 * var(--fig-h));
-			bottom: auto;
+			inset: 0;
+			height: 100%;
+			object-position: 50% 16%;
+			transform: none;
 		}
 
 		.hero__field {
-			padding-block: 0;
-		}
-
-		.hero__channel {
-			order: 2;
-			height: 132px;
+			padding-block: clamp(26px, 7vw, 44px) clamp(28px, 7.4vw, 48px);
 		}
 
 		.hero__copy {
-			padding: clamp(24px, 6.2vw, 40px) var(--edge) clamp(8px, 2.4vw, 20px);
-		}
-
-		.hero__title {
-			font-size: clamp(2.4rem, 8.4vw, 4rem);
+			padding-inline: var(--edge);
 		}
 
 		.role-line {
-			font-size: clamp(0.88rem, 3.65vw, 1.42rem);
+			font-size: clamp(0.88rem, 4vw, 1.42rem);
 		}
 
 		.hero__actions {
-			gap: 8px;
-			margin-top: 24px;
-		}
-
-		.hero__actions .btn,
-		.hero__actions .btn--solid {
-			padding-inline: clamp(12px, 4.1vw, 22px);
-			font-size: clamp(0.86rem, 3.6vw, 0.95rem);
-		}
-
-		/* The quiet link takes its own line under the three buttons. */
-		.hero__quiet {
-			min-height: 44px;
+			gap: 4px 24px;
+			margin-top: 28px;
 		}
 
 		.honor {
@@ -1053,10 +996,6 @@
 			row-gap: 36px;
 		}
 
-		.recognition__text {
-			padding-bottom: 0;
-		}
-
 		.essay--lead,
 		.writing__side {
 			grid-column: 1 / -1;
@@ -1078,13 +1017,12 @@
 
 	@media (max-width: 639px) {
 		.hero__title {
-			font-size: clamp(2.7rem, 14vw, 4.6rem);
-			white-space: normal;
+			font-size: clamp(2.6rem, 14vw, 4.6rem);
 		}
 
 		.hero__creds {
 			display: block;
-			margin: 0.4em 0 0;
+			margin-top: 0.5em;
 		}
 
 		.hero__comma {
@@ -1111,7 +1049,8 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.hero__print img {
-			transform: translate3d(-50%, 0, 0);
+			animation: none;
+			transform: none;
 		}
 	}
 </style>

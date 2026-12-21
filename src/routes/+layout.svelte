@@ -122,9 +122,9 @@
 		display: inline-flex;
 		align-items: center;
 		color: var(--ink);
-		font-family: var(--display);
+		font-family: var(--body);
 		font-size: 1.08rem;
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: -0.025em;
 		text-decoration: none;
 	}
@@ -252,9 +252,9 @@
 			padding: 18px 0;
 			border-bottom: 1px solid var(--rule);
 			color: var(--ink);
-			font-family: var(--display);
+			font-family: var(--body);
 			font-size: 1.7rem;
-			font-weight: 700;
+			font-weight: 600;
 			letter-spacing: -0.03em;
 			line-height: 1.1;
 			text-decoration: none;
@@ -262,14 +262,14 @@
 
 		.drawer a::after {
 			content: '\2192';
-			color: var(--muted);
+			color: var(--ink-2);
 			font-family: var(--body);
 			font-size: 1.1rem;
 			font-weight: 400;
 		}
 
 		.drawer a.active {
-			color: var(--accent);
+			box-shadow: inset 0 -2px 0 var(--accent);
 		}
 	}
 
@@ -299,8 +299,8 @@
 
 	.foot__name a {
 		color: var(--ink);
-		font-family: var(--display);
-		font-weight: 700;
+		font-family: var(--body);
+		font-weight: 600;
 		letter-spacing: -0.02em;
 		text-decoration: none;
 	}
@@ -318,7 +318,8 @@
 	}
 
 	.foot__links a:hover {
-		color: var(--accent);
+		color: var(--ink);
+		text-decoration-line: underline;
 	}
 
 	@media print {

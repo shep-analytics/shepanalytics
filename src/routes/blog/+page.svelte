@@ -90,7 +90,7 @@
 
 	.writing__label {
 		margin-bottom: clamp(18px, 2vw, 26px);
-		color: var(--muted);
+		color: var(--ink-2);
 		font-family: var(--body);
 		font-size: 0.92rem;
 		font-weight: 600;
@@ -123,7 +123,7 @@
 
 	.lead__meta {
 		grid-column: 1 / span 3;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.92rem;
 		font-weight: 600;
 		line-height: 1.45;
@@ -139,12 +139,11 @@
 	}
 
 	.lead__title {
-		font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+		font-size: clamp(1.75rem, 3.6vw, 3rem);
 		font-family: var(--serif);
-		font-weight: 500;
-		letter-spacing: -0.035em;
-		line-height: 1.02;
-		transition: color 180ms ease;
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		line-height: 1.14;
 	}
 
 	.lead__body > p {
@@ -157,15 +156,12 @@
 		margin-top: 18px;
 	}
 
-	.essay .ledger-title {
-		transition: color 180ms ease;
-	}
-
 	.lead:hover .lead__title,
-	.essay:hover .ledger-title,
-	.lead:hover .tlink,
-	.essay:hover .tlink {
-		color: var(--accent);
+	.essay:hover .ledger-title {
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.16em;
 	}
 
 	.lead:hover .tlink::after,
@@ -195,10 +191,10 @@
 		margin: 0;
 		color: var(--ink);
 		font-family: var(--serif);
-		font-size: clamp(1.15rem, 1.8vw, 1.5rem);
-		font-weight: 500;
-		letter-spacing: -0.02em;
-		line-height: 1.25;
+		font-size: clamp(1.1rem, 1.6vw, 1.36rem);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 1.35;
 	}
 
 	@media (max-width: 859px) {

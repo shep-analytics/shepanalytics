@@ -162,9 +162,9 @@
 	.press__rule {
 		display: block;
 		width: 40px;
-		height: 2px;
+		height: 1px;
 		margin-block: 18px 16px;
-		background: var(--oxide);
+		background: var(--plate-underline);
 	}
 
 	.press__cap p {
@@ -190,16 +190,16 @@
 	}
 
 	.email {
-		font-family: var(--display);
+		font-family: var(--body);
 		font-size: clamp(1.5rem, 3.4vw, 2.7rem);
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: -0.03em;
 		line-height: 1.1;
 		overflow-wrap: anywhere;
 	}
 
 	.responds {
-		color: var(--muted);
+		color: var(--ink-2);
 	}
 
 	@media (max-width: 859px) {

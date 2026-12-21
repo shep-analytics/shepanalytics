@@ -30,7 +30,7 @@
 		color: var(--ink);
 		font-family: var(--display);
 		font-size: clamp(5rem, 22vw, 16rem);
-		font-weight: 800;
+		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 		letter-spacing: -0.05em;
 		line-height: 0.85;
@@ -42,7 +42,8 @@
 
 	.err__title {
 		margin-block: clamp(20px, 2.4vw, 32px) 24px;
+		font-family: var(--display);
 		font-size: clamp(1.8rem, 3.6vw, 2.8rem);
-		font-weight: 800;
+		font-weight: 400;
 	}
 </style>

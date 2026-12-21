@@ -254,19 +254,15 @@
 		display: inline-block;
 		max-width: 100%;
 		color: var(--ink);
-		font-family: var(--display);
+		font-family: var(--body);
 		font-size: clamp(1.25rem, 3.4vw, 2.6rem);
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: -0.03em;
 		line-height: 1.1;
 		overflow-wrap: anywhere;
 		text-decoration-color: var(--accent);
 		text-decoration-thickness: 2px;
 		text-underline-offset: 0.16em;
-	}
-
-	.email-anchor:hover {
-		color: var(--accent);
 	}
 
 	.contact-kv {
@@ -309,7 +305,7 @@
 	}
 
 	.follow-title {
-		color: var(--muted);
+		color: var(--ink-2);
 		font-family: var(--body);
 		font-size: 0.88rem;
 		font-weight: 600;
@@ -334,7 +330,7 @@
 
 	.case-tag {
 		margin: 8px 0 0;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.95rem;
 		font-weight: 500;
 	}
@@ -372,15 +368,15 @@
 
 	.stat-figure {
 		color: var(--ink);
-		font-family: var(--display);
+		font-family: var(--body);
 		font-size: clamp(1.35rem, 2.1vw, 2.1rem);
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: -0.035em;
 		line-height: 1;
 	}
 
 	.stat-label {
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.9rem;
 		line-height: 1.4;
 	}
@@ -421,19 +417,19 @@
 	.philo-mark {
 		display: block;
 		width: 48px;
-		height: 2px;
+		height: 1px;
 		margin-bottom: clamp(20px, 2.4vw, 30px);
-		background: var(--oxide);
+		background: var(--plate-underline);
 	}
 
 	.philo-quote {
 		margin: 0;
 		color: var(--on-plate);
 		font-family: var(--serif);
-		font-size: clamp(1.9rem, 4.6vw, 3.8rem);
-		font-weight: 500;
-		letter-spacing: -0.035em;
-		line-height: 1.04;
+		font-size: clamp(1.7rem, 3.6vw, 3rem);
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		line-height: 1.18;
 		text-wrap: balance;
 	}
 

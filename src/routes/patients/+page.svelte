@@ -118,27 +118,27 @@
 	}
 
 	.welcome {
-		max-width: 30ch;
+		max-width: 34ch;
 		margin-bottom: clamp(28px, 3.4vw, 48px);
 		color: var(--ink);
 		font-family: var(--serif);
-		font-size: clamp(1.3rem, 2.3vw, 1.9rem);
-		font-weight: 500;
-		letter-spacing: -0.022em;
-		line-height: 1.25;
+		font-size: clamp(1.2rem, 2vw, 1.65rem);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 1.36;
 	}
 
 	.emergency {
 		max-width: 52ch;
 		padding-left: clamp(16px, 1.8vw, 24px);
-		border-left: 3px solid var(--oxide);
+		border-left: 3px solid var(--ink);
 	}
 
 	.emergency__title {
 		margin-bottom: 8px;
-		color: var(--oxide);
+		color: var(--ink);
 		font-size: clamp(1.2rem, 1.7vw, 1.45rem);
-		font-weight: 700;
+		font-weight: 600;
 	}
 
 	.emergency p {
@@ -146,7 +146,7 @@
 	}
 
 	.addr {
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.94rem;
 	}
 
@@ -159,9 +159,9 @@
 	.phone {
 		display: inline-block;
 		margin-block: 6px 14px;
-		font-family: var(--display);
+		font-family: var(--body);
 		font-size: clamp(1.8rem, 4.5vw, 3.2rem);
-		font-weight: 700;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		letter-spacing: -0.03em;
 		line-height: 1.05;
@@ -183,12 +183,12 @@
 	.note__text {
 		max-width: 72ch;
 		margin-bottom: 18px;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.94rem;
 	}
 
 	.note__text strong {
-		color: var(--muted);
+		color: var(--ink-2);
 	}
 
 	@media (max-width: 859px) {

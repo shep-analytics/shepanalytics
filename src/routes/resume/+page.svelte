@@ -512,7 +512,7 @@
 	.jumpbar__list a {
 		display: inline-block;
 		padding-block: 14px 12px;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 0.92rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -550,8 +550,22 @@
 		scroll-margin-top: calc(var(--nav-h) + 64px);
 	}
 
+	/* The label rides along as its chapter scrolls. The padding (cancelled by the
+	   margin at rest) drops the words clear of the jump bar above the stick line. */
 	.chapter-aside {
 		grid-column: 1 / span 3;
+		position: sticky;
+		top: 5.5rem;
+		margin-top: -2.25rem;
+		padding-top: 2.25rem;
+	}
+
+	.row {
+		grid-template-columns: 13.5rem minmax(0, 1fr);
+	}
+
+	.row-date {
+		white-space: nowrap;
 	}
 
 	.chapter-body {
@@ -573,7 +587,7 @@
 		padding-top: clamp(16px, 1.3vw, 18px);
 	}
 
-	/* Dense reference text: links carry a muted hairline, cobalt on hover. */
+	/* Dense reference text: links carry a muted hairline, ultramarine on hover. */
 	.chapter-body a:not(.tlink) {
 		text-decoration-color: rgba(18, 21, 25, 0.22);
 	}
@@ -590,14 +604,8 @@
 		text-decoration-line: underline;
 	}
 
-	/* Undated groups share the dated rows' columns: the subgroup name anchors the
-	   left, its citations run down the right. */
-	.group {
-		display: grid;
-		grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
-		column-gap: clamp(16px, 2vw, 32px);
-	}
-
+	/* Undated groups read straight down: the category name sits directly above
+	   its citations, which run the full reading column. */
 	.rows > .group + .group {
 		margin-top: clamp(26px, 2.4vw, 34px);
 		padding-top: clamp(16px, 1.4vw, 20px);
@@ -605,11 +613,12 @@
 	}
 
 	.group-head {
+		margin-bottom: 14px;
 		font-family: var(--serif);
-		font-size: 1.36rem;
-		font-weight: 500;
-		letter-spacing: -0.014em;
-		line-height: 1.15;
+		font-size: 1.3rem;
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		line-height: 1.25;
 	}
 
 	.group .cite-list > li {
@@ -635,17 +644,13 @@
 	.cite-meta {
 		display: block;
 		margin-top: 4px;
-		color: #666a70;
-		font-size: 0.93rem;
+		color: var(--ink-2);
+		font-size: 0.96rem;
+		line-height: 1.5;
 	}
 
 	.cite-meta a {
 		color: inherit;
-	}
-
-	.cite-title:hover,
-	.cite-meta a:hover {
-		color: var(--accent);
 	}
 
 	/* Every language name stays on one line. */
@@ -721,12 +726,17 @@
 		.chapter-body {
 			grid-column: 1 / -1;
 		}
+
+		.chapter-aside {
+			position: static;
+			margin-top: 0;
+			padding-top: 0;
+		}
 	}
 
 	@media (max-width: 599px) {
-		.group {
+		.row {
 			grid-template-columns: minmax(0, 1fr);
-			row-gap: 14px;
 		}
 	}
 
