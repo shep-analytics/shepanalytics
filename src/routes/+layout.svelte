@@ -1,172 +1,331 @@
 <script>
-	import { onMount, tick } from 'svelte';
-	import LoadingScene from '$lib/components/LoadingScene.svelte';
-	import StethoscopeCursor from '$lib/components/StethoscopeCursor.svelte';
+	import '../app.css';
+	import { page } from '$app/stores';
+	import { afterNavigate } from '$app/navigation';
 
-	let isReady = false;
-	let showBoot = false;
-	let cursorEnabled = true;
-	let aosRefreshed = false;
+	const links = [
+		{ href: '/#about', label: 'About', match: null },
+		{ href: '/resume', label: 'Resume', match: '/resume' },
+		{ href: '/blog', label: 'Writing', match: '/blog' },
+		{ href: '/media', label: 'Media', match: '/media' },
+		{ href: '/contact', label: 'Work With Me', match: '/contact' },
+		{ href: '/patients', label: 'Patients', match: '/patients' }
+	];
 
-	const forceAOSVisible = () => {
-		// Fallback: force all AOS elements to be visible
-		const aosElements = document.querySelectorAll('[data-aos]');
-		aosElements.forEach((el) => {
-			el.classList.add('aos-animate');
-		});
-	};
+	let open = false;
 
-	const refreshAOS = async () => {
-		if (typeof window === 'undefined') return;
+	$: path = $page.url.pathname.replace(/\/$/, '') || '/';
 
-		await tick();
-		await new Promise((r) => requestAnimationFrame(r));
+	afterNavigate(() => {
+		open = false;
+	});
 
-		const AOS = window.AOS;
-		if (!AOS) {
-			// AOS not loaded yet, force visibility as fallback
-			forceAOSVisible();
-			return;
-		}
-
-		// Reinitialize AOS with same settings
-		AOS.init?.({
-			duration: 1000,
-			easing: 'ease-in-out',
-			once: true,
-			mirror: false
-		});
-
-		// Force recalculation
-		AOS.refreshHard?.();
-
-		// Small delay then refresh again
-		await new Promise((r) => setTimeout(r, 100));
-		AOS.refresh?.();
-
-		// Trigger scroll event to animate elements in viewport
-		window.dispatchEvent(new Event('scroll'));
-	};
-
-	const queueAOSRefresh = () => {
-		if (aosRefreshed) return;
-		aosRefreshed = true;
-
-		let attempts = 0;
-		const maxAttempts = 20;
-		const interval = 150;
-
-		const kick = async () => {
-			attempts += 1;
-
-			if (typeof window !== 'undefined' && window.AOS) {
-				await refreshAOS();
-				return;
-			}
-
-			if (attempts < maxAttempts) {
-				setTimeout(kick, interval);
-			} else {
-				// Final fallback: force all AOS elements visible
-				forceAOSVisible();
-			}
-		};
-
-		kick();
-	};
-
-	$: if (isReady) {
-		queueAOSRefresh();
+	function onKeydown(event) {
+		if (event.key === 'Escape') open = false;
 	}
 
-	onMount(() => {
-		const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-		if (reduceMotion) cursorEnabled = false;
-
-		// Boot sequence plays only on the home route, once per session.
-		// Deep links (e.g. /resume shared with a journalist) go straight to content.
-		let seen = false;
-		try {
-			seen = sessionStorage.getItem('synaptic-booted') === '1';
-		} catch (e) {
-			seen = false;
-		}
-		const isHome = window.location.pathname === '/';
-
-		if (isHome && !seen) {
-			showBoot = true;
-			try {
-				sessionStorage.setItem('synaptic-booted', '1');
-			} catch (e) {
-				/* storage unavailable — boot will simply replay */
-			}
-		} else {
-			isReady = true;
-		}
-	});
+	function onResize() {
+		if (open && window.innerWidth >= 860) open = false;
+	}
 </script>
 
-{#if showBoot && !isReady}
-	<LoadingScene on:complete={() => (isReady = true)} />
-{/if}
+<svelte:window on:keydown={onKeydown} on:resize={onResize} />
 
-<noscript>
-	<style>
-		.app-shell {
-			opacity: 1 !important;
-			pointer-events: auto !important;
-		}
-	</style>
-</noscript>
+<a class="skip" href="#main">Skip to content</a>
 
-<div class="cursor-layer">
-	<StethoscopeCursor enabled={cursorEnabled} />
-</div>
+<header class="bar" class:open>
+	<div class="bar__inner">
+		<a class="bar__name" href="/">Alex Sheppert</a>
 
-<div class:ready={isReady} class:preloaded={showBoot} class="app-shell">
-	<slot />
-</div>
+		<nav class="bar__links" aria-label="Primary">
+			{#each links as link}
+				<a href={link.href} class:active={link.match === path} aria-current={link.match === path ? 'page' : undefined}>
+					{link.label}
+				</a>
+			{/each}
+		</nav>
+
+		<button
+			class="bar__toggle"
+			type="button"
+			aria-expanded={open}
+			aria-controls="drawer"
+			on:click={() => (open = !open)}
+		>
+			<span class="bar__toggle-label">{open ? 'Close' : 'Menu'}</span>
+			<span class="bar__toggle-mark" aria-hidden="true"></span>
+		</button>
+	</div>
+
+	<nav id="drawer" class="drawer" aria-label="Primary" hidden={!open}>
+		{#each links as link}
+			<a
+				href={link.href}
+				class:active={link.match === path}
+				aria-current={link.match === path ? 'page' : undefined}
+				on:click={() => (open = false)}
+			>
+				{link.label}
+			</a>
+		{/each}
+	</nav>
+</header>
+
+<slot />
+
+<footer class="foot">
+	<div class="wrap foot__inner">
+		<p class="foot__name"><a href="/">Alex Sheppert, DO, PhD, MBA</a></p>
+		<ul class="foot__links">
+			<li><a href="https://x.com/alexsheppert" aria-label="X (Twitter)">X</a></li>
+			<li><a href="https://www.linkedin.com/in/alexander-sheppert-do-phd-mba-0b42571b8">LinkedIn</a></li>
+			<li><a href="https://github.com/shep-analytics">GitHub</a></li>
+			<li><a href="mailto:admin@sheppertenterprises.com">admin@sheppertenterprises.com</a></li>
+		</ul>
+	</div>
+</footer>
 
 <style>
-	.cursor-layer {
-		position: fixed;
-		inset: 0;
-		z-index: 10000;
-		pointer-events: none;
+	.skip {
+		position: absolute;
+		left: 12px;
+		top: -60px;
+		z-index: 200;
+		padding: 10px 14px;
+		background: var(--ink);
+		color: var(--stone);
+		font-weight: 600;
+		text-decoration: none;
 	}
 
-	.app-shell {
-		opacity: 0;
-		pointer-events: none;
-		transition: opacity 800ms ease;
-		/* Wall-clock failsafe: CSS animations are unaffected by rAF throttling in
-		   background tabs, so content becomes visible even if JS never flips isReady. */
-		animation: shell-failsafe 0.8s ease 9s forwards;
+	.skip:focus {
+		top: 8px;
 	}
 
-	/* While the boot overlay (opaque, z-9999) is up, keep the content beneath it
-	   fully painted — the overlay then fades directly into rendered content with
-	   no white crossfade mixing. */
-	.app-shell.preloaded {
-		opacity: 1;
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		background: var(--stone);
+		border-bottom: 1px solid var(--rule);
 	}
 
-	.app-shell.ready {
-		opacity: 1;
-		pointer-events: auto;
-		animation: none;
+	.bar__inner {
+		display: flex;
+		align-items: stretch;
+		justify-content: space-between;
+		height: calc(var(--nav-h) - 1px);
+		padding-inline: var(--gutter);
 	}
 
-	@keyframes shell-failsafe {
-		to {
-			opacity: 1;
-			pointer-events: auto;
+	.bar__name {
+		display: inline-flex;
+		align-items: center;
+		color: var(--ink);
+		font-family: var(--display);
+		font-size: 1.08rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		text-decoration: none;
+	}
+
+	.bar__links {
+		display: flex;
+		align-items: stretch;
+		gap: clamp(18px, 2.3vw, 34px);
+	}
+
+	.bar__links a {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		color: var(--ink-2);
+		font-size: 0.93rem;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.bar__links a::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -1px;
+		height: 2px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+		transition: transform 320ms var(--ease);
+	}
+
+	.bar__links a:hover,
+	.bar__links a.active {
+		color: var(--ink);
+	}
+
+	.bar__links a:hover::after,
+	.bar__links a:focus-visible::after,
+	.bar__links a.active::after {
+		transform: scaleX(1);
+	}
+
+	.bar__toggle {
+		display: none;
+		align-items: center;
+		gap: 10px;
+		margin-right: -8px;
+		padding: 0 8px;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font-family: var(--body);
+		font-size: 0.93rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.bar__toggle-mark {
+		position: relative;
+		width: 20px;
+		height: 9px;
+	}
+
+	.bar__toggle-mark::before,
+	.bar__toggle-mark::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		width: 100%;
+		height: 1.5px;
+		background: var(--ink);
+		transition: transform 280ms var(--ease);
+	}
+
+	.bar__toggle-mark::before {
+		top: 0;
+	}
+
+	.bar__toggle-mark::after {
+		bottom: 0;
+	}
+
+	.bar.open .bar__toggle-mark::before {
+		transform: translateY(3.75px) rotate(45deg);
+	}
+
+	.bar.open .bar__toggle-mark::after {
+		transform: translateY(-3.75px) rotate(-45deg);
+	}
+
+	.drawer {
+		display: none;
+	}
+
+	@media (max-width: 859px) {
+		.bar__links {
+			display: none;
+		}
+
+		.bar__toggle {
+			display: inline-flex;
+		}
+
+		.drawer:not([hidden]) {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			right: 0;
+			display: block;
+			height: calc(100dvh - var(--nav-h));
+			padding: 8px var(--gutter) 32px;
+			overflow-y: auto;
+			background: var(--stone);
+			border-top: 1px solid var(--rule);
+			animation: drawer-in 260ms var(--ease);
+		}
+
+		.drawer a {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 18px 0;
+			border-bottom: 1px solid var(--rule);
+			color: var(--ink);
+			font-family: var(--display);
+			font-size: 1.7rem;
+			font-weight: 700;
+			letter-spacing: -0.03em;
+			line-height: 1.1;
+			text-decoration: none;
+		}
+
+		.drawer a::after {
+			content: '\2192';
+			color: var(--muted);
+			font-family: var(--body);
+			font-size: 1.1rem;
+			font-weight: 400;
+		}
+
+		.drawer a.active {
+			color: var(--accent);
 		}
 	}
 
-	/* Ensure AOS elements are visible when app is ready, even if AOS fails */
-	.app-shell.ready :global([data-aos]:not(.aos-animate)) {
-		opacity: 1;
-		transform: translateY(0) translateX(0) scale(1);
+	@keyframes drawer-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px);
+		}
+	}
+
+	.foot {
+		border-top: 1px solid var(--rule);
+	}
+
+	.foot__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 14px 32px;
+		padding-block: 30px 36px;
+	}
+
+	.foot__name {
+		margin: 0;
+	}
+
+	.foot__name a {
+		color: var(--ink);
+		font-family: var(--display);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		text-decoration: none;
+	}
+
+	.foot__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 26px;
+		font-size: 0.93rem;
+	}
+
+	.foot__links a {
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+
+	.foot__links a:hover {
+		color: var(--accent);
+	}
+
+	@media print {
+		.bar,
+		.foot,
+		.skip {
+			display: none;
+		}
 	}
 </style>

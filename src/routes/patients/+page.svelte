@@ -1,3 +1,7 @@
+<script>
+	import { reveal } from '$lib/actions/reveal.js';
+</script>
+
 <svelte:head>
 	<title>For Patients - Alex Sheppert, DO</title>
 	<meta name="description" content="Information for current patients of Dr. Alex Sheppert, DO." />
@@ -9,145 +13,197 @@
 	<meta name="twitter:description" content="Information for current patients of Dr. Alex Sheppert, DO." />
 </svelte:head>
 
-<!-- ======= Header ======= -->
-<header id="header">
-	<div class="d-flex flex-column">
-		<div class="profile">
-			<img src="/assets/img/headshot.jpg" alt="" class="img-fluid rounded-circle">
-			<h1 class="text-light"><a href="/">Alex Sheppert, DO, PhD, MBA</a></h1>
-			<div class="social-links mt-3 text-center">
-				<a href="https://x.com/alexsheppert" class="twitter" aria-label="X (Twitter)"><i class="bx bxl-twitter" aria-hidden="true"></i></a>
-				<a href="https://www.linkedin.com/in/alexander-sheppert-do-phd-mba-0b42571b8" class="linkedin" aria-label="LinkedIn"><i class="bx bxl-linkedin" aria-hidden="true"></i></a>
-				<a href="https://github.com/shep-analytics" class="github" aria-label="GitHub"><i class="bx bxl-github" aria-hidden="true"></i></a>
-			</div>
-		</div>
-
-		<nav id="navbar" class="nav-menu navbar">
-			<ul>
-				<li><a href="/#hero" class="nav-link scrollto"><i class="bx bx-home"></i> <span>Home</span></a></li>
-				<li><a href="/#about" class="nav-link scrollto"><i class="bx bx-user"></i> <span>About</span></a></li>
-				<li><a href="/blog" class="nav-link"><i class="bx bx-book"></i> <span>Blog</span></a></li>
-				<li><a href="/resume" class="nav-link"><i class="bx bx-file-blank"></i> <span>Resume</span></a></li>
-				<li><a href="/contact" class="nav-link"><i class="bx bx-envelope"></i> <span>Work With Me</span></a></li>
-			</ul>
-		</nav>
-	</div>
-</header>
-
 <main id="main">
+	<div class="wrap page-head">
+		<div class="page-head__grid">
+			<h1 class="page-title rv-rise" use:reveal>For Current Patients</h1>
+			<p class="page-lede">For patients under my care at the Vancouver Clinic.</p>
+		</div>
+		<hr class="rule rule--ink rv-rule" use:reveal />
+	</div>
 
-	<!-- ======= Breadcrumbs ======= -->
-	<section class="breadcrumbs">
-		<div class="container">
-			<div class="d-flex justify-content-between align-items-center">
-				<h2>For Current Patients</h2>
-				<ol>
-					<li><a href="/">Home</a></li>
-					<li>Patients</li>
-				</ol>
+	<section class="wrap intro">
+		<img class="intro__photo" src="/assets/img/headshot-clinical.jpg" alt="Dr. Alex Sheppert in a white coat at the clinic" width="933" height="1400" fetchpriority="high" decoding="async" />
+		<div class="intro__text">
+			<p class="welcome">Welcome. This page has the information current patients need most: where I practice, how to reach my care team, and how to use your patient portal.</p>
+			<div class="emergency" role="note" aria-labelledby="emergency-title">
+				<h2 id="emergency-title" class="emergency__title">Medical Emergency?</h2>
+				<p>If you are experiencing a medical emergency, <strong>call 911 immediately</strong>. Do not use this website or MyChart for emergencies.</p>
 			</div>
 		</div>
 	</section>
 
-	<!-- ======= Patient Info Section ======= -->
-	<section id="patient-info" class="patient-info">
-		<div class="container">
-
-			<div class="section-title">
-				<h2>For Current Patients</h2>
-				<p>For patients under my care at the Vancouver Clinic.</p>
+	<section class="chapter wrap" aria-labelledby="where-i-practice">
+		<hr class="rule rv-rule" use:reveal />
+		<div class="chapter-grid">
+			<div class="chapter-aside">
+				<h2 id="where-i-practice" class="chapter-title">Where I Practice</h2>
 			</div>
-
-			<div class="row align-items-center patient-intro">
-				<div class="col-lg-4" data-aos="fade-right">
-					<img src="/assets/img/headshot-clinical.jpg" class="img-fluid rounded" alt="Dr. Alex Sheppert in a white coat at the clinic" fetchpriority="high" decoding="async">
+			<div class="chapter-body ledger">
+				<div class="ledger-item">
+					<h3 class="ledger-title">Legacy Salmon Creek Medical Center</h3>
+					<p>Inpatient hospital care</p>
+					<p class="addr">2211 NE 139th St, Vancouver, WA 98686</p>
 				</div>
-				<div class="col-lg-8 pt-4 pt-lg-0 content" data-aos="fade-left">
-					<p>Welcome. This page has the information current patients need most: where I practice, how to reach my care team, and how to use your patient portal.</p>
+				<div class="ledger-item">
+					<h3 class="ledger-title">The Vancouver Clinic</h3>
+					<p>Outpatient clinic</p>
+					<p class="addr">Multiple locations in Vancouver, WA</p>
 				</div>
 			</div>
-
-			<div class="patient-content" data-aos="fade-up">
-
-				<div class="patient-alert">
-					<div class="patient-alert__icon">
-						<i class="bi bi-exclamation-triangle-fill"></i>
-					</div>
-					<div class="patient-alert__content">
-						<h4>Medical Emergency?</h4>
-						<p>If you are experiencing a medical emergency, <strong>call 911 immediately</strong>. Do not use this website or MyChart for emergencies.</p>
-					</div>
-				</div>
-
-				<div class="patient-card">
-					<h3>Where I Practice</h3>
-					<div class="practice-locations">
-						<div class="practice-location">
-							<div class="practice-location__icon">
-								<i class="bi bi-activity"></i>
-							</div>
-							<div class="practice-location__content">
-								<h4>Legacy Salmon Creek Medical Center</h4>
-								<p>Inpatient hospital care</p>
-								<span class="practice-location__address">2211 NE 139th St, Vancouver, WA 98686</span>
-							</div>
-						</div>
-						<div class="practice-location">
-							<div class="practice-location__icon">
-								<i class="bi bi-building"></i>
-							</div>
-							<div class="practice-location__content">
-								<h4>The Vancouver Clinic</h4>
-								<p>Outpatient clinic</p>
-								<span class="practice-location__address">Multiple locations in Vancouver, WA</span>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="patient-card">
-					<h3>Contact for Patient Care</h3>
-					<p>For questions about your care, appointments, prescriptions, or medical concerns:</p>
-					<div class="contact-method">
-						<div class="contact-method__icon">
-							<i class="bi bi-telephone"></i>
-						</div>
-						<div class="contact-method__content">
-							<h4>Call The Vancouver Clinic</h4>
-							<a href="tel:+13608822778" class="contact-method__phone">(360) 882-2778</a>
-							<p>Patient Service Center: Monday - Friday, 7am - 5:30pm<br>Nurse Advice Line: Available 24/7</p>
-						</div>
-					</div>
-				</div>
-
-				<div class="patient-card">
-					<h3>Patient Portals</h3>
-					<p>For non-urgent communication, you can message through the appropriate patient portal:</p>
-					<ul>
-						<li>Send non-urgent messages to your care team</li>
-						<li>View test results and medical records</li>
-						<li>Request prescription refills</li>
-						<li>Schedule appointments</li>
-					</ul>
-					<div class="patient-buttons">
-						<a href="https://mychart.tvc.org/" target="_blank" rel="noopener noreferrer" class="patient-button">
-							<i class="bi bi-box-arrow-up-right"></i> Vancouver Clinic MyChart
-						</a>
-						<a href="https://myhealth.lhs.org/" target="_blank" rel="noopener noreferrer" class="patient-button">
-							<i class="bi bi-box-arrow-up-right"></i> Legacy MyHealth
-						</a>
-					</div>
-				</div>
-
-				<div class="patient-note">
-					<p><strong>Note:</strong> This personal website is for informational purposes only. For all medical questions and concerns, please contact The Vancouver Clinic directly or use MyChart.</p>
-				</div>
-
-			</div>
-
 		</div>
 	</section>
 
+	<section class="chapter wrap" aria-labelledby="contact-care">
+		<hr class="rule rv-rule" use:reveal />
+		<div class="chapter-grid">
+			<div class="chapter-aside">
+				<h2 id="contact-care" class="chapter-title">Contact for Patient Care</h2>
+			</div>
+			<div class="chapter-body">
+				<p>For questions about your care, appointments, prescriptions, or medical concerns:</p>
+				<h3 class="call-title">Call The Vancouver Clinic</h3>
+				<a class="phone" href="tel:+13608822778">(360) 882-2778</a>
+				<p class="hours">Patient Service Center: Monday - Friday, 7am - 5:30pm<br />Nurse Advice Line: Available 24/7</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="chapter wrap" aria-labelledby="patient-portals">
+		<hr class="rule rv-rule" use:reveal />
+		<div class="chapter-grid">
+			<div class="chapter-aside">
+				<h2 id="patient-portals" class="chapter-title">Patient Portals</h2>
+			</div>
+			<div class="chapter-body">
+				<p>For non-urgent communication, you can message through the appropriate patient portal:</p>
+				<ul class="dash-list">
+					<li>Send non-urgent messages to your care team</li>
+					<li>View test results and medical records</li>
+					<li>Request prescription refills</li>
+					<li>Schedule appointments</li>
+				</ul>
+				<div class="btn-row portals">
+					<a class="btn btn--solid" href="https://mychart.tvc.org/" target="_blank" rel="noopener noreferrer">Vancouver Clinic MyChart</a>
+					<a class="btn" href="https://myhealth.lhs.org/" target="_blank" rel="noopener noreferrer">Legacy MyHealth</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="wrap note">
+		<p class="note__text"><strong>Note:</strong> This personal website is for informational purposes only. For all medical questions and concerns, please contact The Vancouver Clinic directly or use MyChart.</p>
+		<hr class="rule" />
+	</section>
 </main>
 
-<a href="#header" class="back-to-top d-flex align-items-center justify-content-center" aria-label="Back to top"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: clamp(16px, 2vw, 32px);
+		row-gap: 32px;
+		align-items: end;
+		padding-block: clamp(32px, 4.4vw, 64px) clamp(48px, 6.5vw, 96px);
+	}
+
+	.intro__photo {
+		grid-column: 1 / span 4;
+		width: 100%;
+	}
+
+	.intro__text {
+		grid-column: 6 / -1;
+		min-width: 0;
+	}
+
+	.welcome {
+		max-width: 30ch;
+		margin-bottom: clamp(28px, 3.4vw, 48px);
+		color: var(--ink);
+		font-family: var(--display);
+		font-size: clamp(1.3rem, 2.3vw, 1.9rem);
+		font-weight: 600;
+		letter-spacing: -0.022em;
+		line-height: 1.25;
+	}
+
+	.emergency {
+		max-width: 52ch;
+		padding-left: clamp(16px, 1.8vw, 24px);
+		border-left: 3px solid var(--oxide);
+	}
+
+	.emergency__title {
+		margin-bottom: 8px;
+		color: var(--oxide);
+		font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+		font-weight: 700;
+	}
+
+	.emergency p {
+		color: var(--ink);
+	}
+
+	.addr {
+		color: var(--muted);
+		font-size: 0.94rem;
+	}
+
+	.call-title {
+		margin-top: clamp(20px, 2.4vw, 30px);
+		font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+		letter-spacing: -0.015em;
+	}
+
+	.phone {
+		display: inline-block;
+		margin-block: 6px 14px;
+		font-family: var(--display);
+		font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+		white-space: nowrap;
+	}
+
+	.hours {
+		color: var(--ink-2);
+	}
+
+	.portals {
+		margin-top: clamp(22px, 2.6vw, 32px);
+	}
+
+	.note {
+		padding-bottom: clamp(56px, 7vw, 104px);
+	}
+
+	.note__text {
+		max-width: 72ch;
+		margin-bottom: 18px;
+		color: var(--muted);
+		font-size: 0.94rem;
+	}
+
+	.note__text strong {
+		color: var(--muted);
+	}
+
+	@media (max-width: 859px) {
+		.intro__photo {
+			grid-column: 1 / span 6;
+		}
+
+		.intro__text {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (max-width: 599px) {
+		.intro__photo {
+			grid-column: 1 / span 8;
+		}
+	}
+</style>

@@ -1,9 +1,48 @@
+<script>
+	import { page } from '$app/stores';
+</script>
+
 <svelte:head>
 	<title>Not Found</title>
 </svelte:head>
 
-<main id="main" class="container" style="padding: 4rem 1rem">
-	<h1>Page not found</h1>
-	<p><a href="/">Go back home</a></p>
+<main id="main">
+	<div class="wrap err">
+		<p class="err__code">{$page.status}</p>
+		<hr class="rule rule--ink" />
+		<h1 class="err__title">Page not found</h1>
+		<a class="btn" href="/">Go back home</a>
+	</div>
 </main>
 
+<style>
+	.err {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		align-items: flex-start;
+		min-height: 62svh;
+		padding-block: clamp(56px, 9vw, 132px) clamp(48px, 6vw, 88px);
+	}
+
+	.err__code {
+		margin: 0 0 clamp(16px, 2vw, 28px);
+		color: var(--ink);
+		font-family: var(--display);
+		font-size: clamp(5rem, 22vw, 16rem);
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.05em;
+		line-height: 0.85;
+	}
+
+	.err .rule {
+		width: 100%;
+	}
+
+	.err__title {
+		margin-block: clamp(20px, 2.4vw, 32px) 24px;
+		font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+		font-weight: 800;
+	}
+</style>
