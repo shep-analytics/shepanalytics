@@ -235,15 +235,17 @@
 				on:focus={(event) => focusRoom(event, 'clinic')}
 				on:blur={() => (focused = false)}
 			>
-				<img
-					src="/assets/img/headshot-clinical.jpg"
-					alt="Alex Sheppert in a white coat in a sunlit clinic corridor"
-					width="933"
-					height="1400"
-					fetchpriority="high"
-					decoding="sync"
-					draggable="false"
-				/>
+				<span class="room__print">
+					<img
+						src="/assets/img/headshot-clinical.jpg"
+						alt="Alex Sheppert in a white coat in a sunlit clinic corridor"
+						width="933"
+						height="1400"
+						fetchpriority="high"
+						decoding="sync"
+						draggable="false"
+					/>
+				</span>
 			</button>
 			<button
 				type="button"
@@ -799,15 +801,19 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	.room img {
+	.room__print,
+	.room--stage img {
 		position: absolute;
 		top: 0;
 		left: 0;
 		width: var(--w);
 		max-width: none;
 		height: var(--h);
-		object-fit: cover;
 		user-select: none;
+	}
+
+	.room img {
+		object-fit: cover;
 	}
 
 	/* The rooms open outward from the wall between them: the first line is the
@@ -830,7 +836,7 @@
 	/* 933 x 1400. Open, the print is held to the room's right-hand edge, but
 	   never cut past 0.19 across, where his sleeve begins; as the room narrows it
 	   slides to centre the face (0.52 across). While unfolding it pulls back from the eyes. */
-	.room--clinic img {
+	.room__print {
 		--w: max(var(--wide), 100cqh * 933 / 1400);
 		--h: calc(var(--w) * 1400 / 933);
 		--x-min: calc(var(--room) - var(--w));
@@ -844,6 +850,29 @@
 				calc((100cqh - var(--h)) * 0.08)
 			)
 			scale(calc(1.18 - 0.18 * var(--unfold)));
+		isolation: isolate;
+	}
+
+	.room__print img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Takes the cool cast off the corridor behind Alex, keeping its brightness. The
+	   mask is drawn in the photo's own 933x1400 pixels, following his sleeve and
+	   stopping short of it; sitting on the print, it moves and scales with the photo. */
+	.room__print::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: #d8c4ac;
+		mix-blend-mode: color;
+		opacity: 0.6;
+		pointer-events: none;
+		--corridor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='933' height='1400' viewBox='0 0 933 1400'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-80-80H320V410L300 500 284 540 280 585 271 620 268 660 257 700 256 740 244 780 236 830 212 870 175 1040 150 1100H-80Z'/%3E%3C/svg%3E");
+		-webkit-mask: var(--corridor) 0 0 / 100% 100% no-repeat;
+		mask: var(--corridor) 0 0 / 100% 100% no-repeat;
 	}
 
 	/* 1600 x 1200, framed twice and glided between as the wall moves. Lengths are
