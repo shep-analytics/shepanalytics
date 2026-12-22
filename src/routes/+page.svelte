@@ -1,5 +1,5 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { person, jsonLdScript } from '$lib/seo/person.js';
 	import { reveal, revealPrint } from '$lib/actions/reveal.js';
 
@@ -17,7 +17,11 @@
 	];
 
 	let roleIndex = 0;
-	let leavingIndex = -1;
+	// The role line follows roleIndex through swapPhrase. Only the shown phrase is
+	// ever painted; the underline is already travelling to the fitted one.
+	let shownIndex = 0;
+	let fittedIndex = 0;
+	let swapping = false;
 	// Counts role changes; each one restarts the dwell marker.
 	let turn = 0;
 
@@ -29,6 +33,7 @@
 
 	let hero;
 	let phrases = [];
+	let phraseView;
 	let dwell;
 	let roleWidth;
 
@@ -38,16 +43,42 @@
 	$: resting = held || hovering || focused || offscreen;
 
 	function fitRole() {
-		const phrase = phrases[roleIndex];
+		const phrase = phrases[fittedIndex];
 		if (phrase) roleWidth = `${phrase.getBoundingClientRect().width}px`;
 	}
 
 	function showRole(index) {
 		if (index === roleIndex) return;
-		leavingIndex = roleIndex;
 		roleIndex = index;
 		turn += 1;
-		fitRole();
+		swapPhrase();
+	}
+
+	// Fade the phrase out, change the words once it has fully gone, fade back in. A
+	// swap always runs to its end; if the role moved on meanwhile, another follows.
+	async function swapPhrase() {
+		if (swapping) return;
+		swapping = true;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		while (shownIndex !== roleIndex) {
+			fittedIndex = roleIndex;
+			fitRole();
+			if (still) {
+				shownIndex = fittedIndex;
+				break;
+			}
+			const exit = phraseView.animate(
+				{ opacity: [1, 0] },
+				{ duration: 100, easing: 'cubic-bezier(0.6, 0, 1, 1)', fill: 'forwards' }
+			);
+			await exit.finished;
+			shownIndex = fittedIndex;
+			await tick();
+			const enter = phraseView?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'cubic-bezier(0, 0, 0.4, 1)' });
+			exit.cancel();
+			await enter?.finished;
+		}
+		swapping = false;
 	}
 
 	// The dwell marker's own animation is the clock, so what the visitor sees
@@ -135,14 +166,9 @@
 					<span class="role-row" aria-hidden="true">
 						<span class="role-prefix">I'm a</span>
 						<span class="role-value" style:width={roleWidth}>
-							<span class="role-view">
+							<span class="role-view" bind:this={phraseView}>
 								{#each roles as role, i}
-									<span
-										class="role-phrase"
-										class:current={i === roleIndex}
-										class:arriving={i === roleIndex && turn > 0}
-										class:leaving={i === leavingIndex}><span bind:this={phrases[i]}>{role.text}</span></span
-									>
+									<span class="role-phrase" class:shown={i === shownIndex} bind:this={phrases[i]}>{role.text}</span>
 								{/each}
 							</span>
 							<span class="role-rule">
@@ -456,7 +482,6 @@
 
 	.hero {
 		--wall-ease: cubic-bezier(0.65, 0, 0.15, 1);
-		--wipe-ease: cubic-bezier(0.4, 0, 0.3, 1);
 		display: grid;
 		grid-template-columns: 42fr 58fr;
 		height: calc(100svh - var(--nav-h));
@@ -528,23 +553,21 @@
 		margin-right: 0.28em;
 	}
 
-	/* As wide as the current phrase; the text window and the underline both take
-	   their width from here, so they end at the same point even mid-change. */
+	/* As wide as the current phrase, and so is the underline. It glides across the
+	   whole swap, halfway there when the line is empty. */
 	.role-value {
 		position: relative;
 		flex: none;
-		transition: width 280ms var(--wipe-ease);
+		transition: width 260ms cubic-bezier(0.5, 0, 0.5, 1);
 	}
 
-	/* All phrases fill one cell on one baseline. A change of role is a single
-	   vertical edge crossing that cell: the new phrase is uncovered to its left
-	   while the old one is covered to its right, so nothing moves, overlaps or
-	   goes blank. */
+	/* All phrases share one cell and one baseline, and only one is ever
+	   visible; swapPhrase fades this cell. Nothing here clips the text. */
 	.role-view {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		justify-items: start;
+		width: 0;
 		height: 1.45em;
-		overflow: hidden;
 	}
 
 	.role-phrase {
@@ -552,40 +575,8 @@
 		visibility: hidden;
 	}
 
-	.role-phrase span {
-		display: inline-block;
-	}
-
-	.role-phrase.current {
+	.role-phrase.shown {
 		visibility: visible;
-	}
-
-	.role-phrase.arriving {
-		animation: role-in 280ms var(--wipe-ease);
-	}
-
-	.role-phrase.leaving {
-		animation: role-out 280ms var(--wipe-ease);
-	}
-
-	@keyframes role-in {
-		from {
-			clip-path: inset(0 100% 0 0);
-		}
-		to {
-			clip-path: inset(0);
-		}
-	}
-
-	@keyframes role-out {
-		from {
-			visibility: visible;
-			clip-path: inset(0);
-		}
-		to {
-			visibility: visible;
-			clip-path: inset(0 0 0 100%);
-		}
 	}
 
 	.role-rule {
@@ -792,6 +783,9 @@
 		/* A room at its widest. Photographs are sized from this, not from the
 		   moving width, so the wall glides across them without squeezing them. */
 		--wide: calc(var(--span) * 0.72);
+		/* The open clinic stops short of that: the cut falls on the grey window at
+		   the photograph's left, which would otherwise sit against the white page. */
+		--narrow: calc(var(--span) * 0.36);
 		--undrawn: calc(100% * (1 - var(--draw)));
 		--folded: calc((100% - var(--line)) * (1 - var(--unfold)));
 		position: absolute;
@@ -820,25 +814,30 @@
 	   right-hand edge of the clinic, the second the left-hand edge of the stage.
 	   The flat colours are the photographs' own, there until the files arrive. */
 	.room--clinic {
-		--room: calc(var(--span) * (0.72 - 0.44 * var(--open)));
+		--room: calc(var(--span) * (0.64 - 0.36 * var(--open)));
 		left: 0;
 		background: #d4ae82;
 		clip-path: inset(0 0 var(--undrawn) var(--folded));
 	}
 
 	.room--stage {
-		--room: calc(var(--span) * (0.28 + 0.44 * var(--open)));
+		--room: calc(var(--span) * (0.36 + 0.36 * var(--open)));
 		right: 0;
 		background: #a3263f;
 		clip-path: inset(0 var(--folded) var(--undrawn) 0);
 	}
 
-	/* 933 x 1400. As the room narrows the print slides to keep the face centred
-	   (0.52 across). While unfolding it pulls back from the eyes. */
+	/* 933 x 1400. Open, the print is held to the room's right-hand edge, but
+	   never cut past 0.19 across, where his sleeve begins; as the room narrows it
+	   slides to centre the face (0.52 across). While unfolding it pulls back from the eyes. */
 	.room--clinic img {
 		--w: max(var(--wide), 100cqh * 933 / 1400);
 		--h: calc(var(--w) * 1400 / 933);
-		--x: clamp(var(--room) - var(--w), var(--room) / 2 - var(--w) * 0.52, 0px);
+		--x-min: calc(var(--room) - var(--w));
+		--x-face: calc(var(--room) / 2 - var(--w) * 0.52);
+		--x-open: max(var(--x-min), min(var(--x-face), var(--w) * -0.19));
+		--x-narrow: clamp(var(--x-min), var(--x-face), 0px);
+		--x: calc(var(--x-open) + (var(--x-narrow) - var(--x-open)) * var(--open));
 		transform-origin: 49% 17.5%;
 		transform: translate(
 				calc(var(--x) - var(--w) * 0.052 * (1 - var(--unfold))),
@@ -854,10 +853,10 @@
 	   beside him (starts 905). Open: the whole badge (starts 188) and Alex.
 	   It unfolds from the magenta backdrop at 1135. */
 	.room--stage img {
-		--narrow: calc(var(--span) - var(--wide));
 		--right-open: 918;
 		--span-open: 765;
-		--u-narrow: clamp(var(--narrow) / 298, 100cqh / 600, var(--narrow) / 222);
+		--tight: 270;
+		--u-narrow: clamp(var(--narrow) / 298, 100cqh / 600, var(--narrow) / var(--tight));
 		--u-open: max(100cqh / 1200, var(--wide) / 1600, min(var(--wide) / var(--span-open), 100cqh / 700));
 		--y-narrow: max(48cqh - 682 * var(--u-narrow), -485 * var(--u-narrow));
 		--y-open: max(47cqh - 640 * var(--u-open), -215 * var(--u-open), 100cqh - 1200 * var(--u-open));
@@ -916,6 +915,7 @@
 
 		.room {
 			--wide: calc(var(--span) * 0.68);
+			--narrow: calc(var(--span) * 0.32);
 		}
 
 		.room--clinic {
@@ -924,6 +924,10 @@
 
 		.room--stage {
 			--room: calc(var(--span) * (0.32 + 0.36 * var(--open)));
+		}
+
+		.room--stage img {
+			--tight: 222;
 		}
 
 		.hero__copy {
@@ -962,9 +966,7 @@
 		.rooms,
 		.role-value,
 		.role-rule,
-		.role-dwell,
-		.role-phrase.arriving,
-		.role-phrase.leaving {
+		.role-dwell {
 			animation: none;
 			transition: none;
 		}
