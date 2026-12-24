@@ -31,6 +31,13 @@ await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const chrome = await launch();
 
+const timings = [];
+let last = 0;
+const lap = (label) => {
+	timings.push(`${label} ${((performance.now() - last) / 1000).toFixed(1)}s`);
+	last = performance.now();
+};
+
 /** Runs `steps` in a fresh tab; any page error or failed step becomes a problem under `name`. */
 async function scenario(name, { width, height = 844, reducedMotion }, steps) {
 	let where = name;
@@ -144,6 +151,7 @@ const mobile = scenario('mobile menu', { width: 390, reducedMotion: true }, asyn
 
 try {
 	await Promise.all([...layout, controls, mobile]);
+	lap('layout and controls');
 	// Full motion runs alone in a small window: software WebGL takes every core it can get.
 	await scenario('motion', { width: 900, height: 500, reducedMotion: false }, async (tab) => {
 		await tab.open('/');
@@ -156,9 +164,10 @@ try {
 			window.sameDocument && location.pathname === '/resume' && document.querySelector('h1').textContent === 'Resume' &&
 			document.querySelector('.bar__links [aria-current="page"]')?.getAttribute('href') === '/resume');
 	});
+	lap('motion');
 } finally {
 	await chrome.close();
 	server.closeAllConnections();
 	server.close();
 }
-report('browser', `${pages.length} pages at ${WIDTHS.length} widths, 3 interaction flows`, problems);
+report('browser', `${pages.length} pages at ${WIDTHS.length} widths, 3 interaction flows; ${timings.join(', ')}`, problems);
