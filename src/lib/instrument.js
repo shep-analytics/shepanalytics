@@ -46,7 +46,7 @@ void main(){
 	float lit = amplitude*1.7 + stage*(.12+.34*intensity);
 	vec3 c = ground + halo*light*mix(.082+stage*.13,.082,calm) + light*isoline*mix(lit,amplitude,calm);
 	// The calm ceiling holds porcelain type above 12:1; open space may peak at twice that.
-	vec3 ceiling = mix(mix(vec3(.23,.37,.35),vec3(.38,.15,.25),stage),vec3(.105,.17,.19),calm);
+	vec3 ceiling = mix(mix(vec3(.23,.37,.35),vec3(.38,.15,.25),stage),vec3(.098,.155,.175),calm);
 	gl_FragColor = vec4(min(c,ceiling),1.);
 }`;
 
