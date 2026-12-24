@@ -118,14 +118,14 @@
 	}
 
 	.welcome {
-		max-width: 34ch;
+		max-width: 38ch;
 		margin-bottom: clamp(28px, 3.4vw, 48px);
 		color: var(--ink);
-		font-family: var(--serif);
-		font-size: clamp(1.2rem, 2vw, 1.65rem);
+		font-family: var(--body);
+		font-size: clamp(1.15rem, 1.7vw, 1.45rem);
 		font-weight: 400;
 		letter-spacing: -0.01em;
-		line-height: 1.36;
+		line-height: 1.45;
 	}
 
 	.emergency {
@@ -137,7 +137,7 @@
 	.emergency__title {
 		margin-bottom: 8px;
 		color: var(--ink);
-		font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+		font-size: clamp(1.15rem, 1.5vw, 1.3rem);
 		font-weight: 600;
 	}
 
@@ -153,17 +153,19 @@
 	.call-title {
 		margin-top: clamp(20px, 2.4vw, 30px);
 		font-size: clamp(1.05rem, 1.4vw, 1.2rem);
-		letter-spacing: -0.015em;
+		letter-spacing: -0.01em;
 	}
 
 	.phone {
 		display: inline-block;
 		margin-block: 6px 14px;
-		font-family: var(--body);
-		font-size: clamp(1.8rem, 4.5vw, 3.2rem);
-		font-weight: 600;
+		font-family: var(--display);
+		font-size: clamp(2rem, 4.5vw, 3.3rem);
+		font-weight: var(--display-weight);
 		font-variant-numeric: tabular-nums;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.015em;
+		font-stretch: var(--display-width);
+		font-variation-settings: var(--display-axes);
 		line-height: 1.05;
 		white-space: nowrap;
 	}

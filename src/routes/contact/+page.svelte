@@ -255,10 +255,10 @@
 		max-width: 100%;
 		color: var(--ink);
 		font-family: var(--body);
-		font-size: clamp(1.25rem, 3.4vw, 2.6rem);
+		font-size: clamp(1.2rem, 3vw, 2.4rem);
 		font-weight: 600;
-		letter-spacing: -0.03em;
-		line-height: 1.1;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
 		overflow-wrap: anywhere;
 		text-decoration-color: var(--accent);
 		text-decoration-thickness: 2px;
@@ -286,8 +286,8 @@
 	}
 
 	.connect-title {
-		font-size: clamp(1.25rem, 1.8vw, 1.6rem);
-		letter-spacing: -0.022em;
+		font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+		letter-spacing: -0.01em;
 	}
 
 	.connect > p {
@@ -325,7 +325,13 @@
 	}
 
 	.case-title {
-		font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+		font-size: clamp(1.5rem, 2.2vw, 2rem);
+		font-family: var(--display);
+		font-weight: var(--display-weight);
+		font-stretch: var(--display-width);
+		font-variation-settings: var(--display-axes);
+		letter-spacing: -0.012em;
+		line-height: 1.15;
 	}
 
 	.case-tag {
@@ -368,10 +374,12 @@
 
 	.stat-figure {
 		color: var(--ink);
-		font-family: var(--body);
-		font-size: clamp(1.35rem, 2.1vw, 2.1rem);
-		font-weight: 600;
-		letter-spacing: -0.035em;
+		font-family: var(--display);
+		font-size: clamp(1.45rem, 2.2vw, 2.2rem);
+		font-weight: var(--display-weight);
+		letter-spacing: -0.015em;
+		font-stretch: var(--display-width);
+		font-variation-settings: var(--display-axes);
 		line-height: 1;
 	}
 
@@ -426,11 +434,13 @@
 	.philo-quote {
 		margin: 0;
 		color: var(--ink);
-		font-family: var(--serif);
-		font-size: clamp(1.7rem, 3.6vw, 3rem);
-		font-weight: 400;
-		letter-spacing: -0.02em;
-		line-height: 1.18;
+		font-family: var(--display);
+		font-size: clamp(1.6rem, 3.1vw, 2.7rem);
+		font-weight: var(--display-weight);
+		letter-spacing: -0.015em;
+		font-stretch: var(--display-width);
+		font-variation-settings: var(--display-axes);
+		line-height: 1.16;
 		text-wrap: balance;
 	}
 

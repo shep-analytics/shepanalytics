@@ -630,10 +630,12 @@
 
 	.group-head {
 		margin-bottom: 14px;
-		font-family: var(--serif);
-		font-size: 1.3rem;
-		font-weight: 400;
-		letter-spacing: -0.01em;
+		font-family: var(--display);
+		font-size: 1.25rem;
+		font-weight: var(--display-weight);
+		letter-spacing: 0;
+		font-stretch: var(--display-width);
+		font-variation-settings: var(--display-axes);
 		line-height: 1.25;
 	}
 

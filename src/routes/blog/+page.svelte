@@ -124,9 +124,10 @@
 	.lead__meta {
 		grid-column: 1 / span 3;
 		color: var(--ink-2);
-		font-size: 0.92rem;
-		font-weight: 600;
-		line-height: 1.45;
+		font-size: 0.86rem;
+		font-weight: 400;
+		font-family: var(--mono);
+		line-height: 1.5;
 	}
 
 	.lead__meta p {
@@ -139,11 +140,13 @@
 	}
 
 	.lead__title {
-		font-size: clamp(1.75rem, 3.6vw, 3rem);
-		font-family: var(--serif);
-		font-weight: 400;
-		letter-spacing: -0.02em;
-		line-height: 1.14;
+		font-size: clamp(1.65rem, 3.2vw, 2.75rem);
+		font-family: var(--display);
+		font-weight: var(--display-weight);
+		letter-spacing: -0.015em;
+		font-stretch: var(--display-width);
+		font-variation-settings: var(--display-axes);
+		line-height: 1.12;
 	}
 
 	.lead__body > p {
@@ -185,11 +188,11 @@
 	.follow p {
 		margin: 0;
 		color: var(--ink);
-		font-family: var(--serif);
-		font-size: clamp(1.1rem, 1.6vw, 1.36rem);
-		font-weight: 400;
-		letter-spacing: -0.01em;
-		line-height: 1.35;
+		font-family: var(--body);
+		font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+		font-weight: 500;
+		letter-spacing: -0.005em;
+		line-height: 1.45;
 	}
 
 	@media (max-width: 859px) {

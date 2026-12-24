@@ -186,9 +186,9 @@
 		align-items: center;
 		color: var(--ink);
 		font-family: var(--body);
-		font-size: 1.08rem;
+		font-size: 1.0625rem;
 		font-weight: 600;
-		letter-spacing: -0.025em;
+		letter-spacing: -0.01em;
 		text-decoration: none;
 	}
 
@@ -203,7 +203,7 @@
 		display: inline-flex;
 		align-items: center;
 		color: var(--ink);
-		font-size: 0.88rem;
+		font-size: 0.92rem;
 		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
@@ -316,10 +316,10 @@
 			border-bottom: 1px solid var(--rule);
 			color: var(--ink);
 			font-family: var(--body);
-			font-size: 1.7rem;
+			font-size: 1.55rem;
 			font-weight: 600;
-			letter-spacing: -0.03em;
-			line-height: 1.1;
+			letter-spacing: -0.015em;
+			line-height: 1.2;
 			text-decoration: none;
 		}
 
@@ -364,7 +364,7 @@
 		color: var(--ink);
 		font-family: var(--body);
 		font-weight: 600;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.01em;
 		text-decoration: none;
 	}
 

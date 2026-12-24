@@ -191,10 +191,10 @@
 
 	.email {
 		font-family: var(--body);
-		font-size: clamp(1.5rem, 3.4vw, 2.7rem);
+		font-size: clamp(1.35rem, 3vw, 2.4rem);
 		font-weight: 600;
-		letter-spacing: -0.03em;
-		line-height: 1.1;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
 		overflow-wrap: anywhere;
 	}
 

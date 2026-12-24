@@ -1,7 +1,7 @@
 @font-face {
-	font-family: 'Plate fallback';
-	src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
-	size-adjust: 81%;
+	font-family: 'Archivo fallback';
+	src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+	size-adjust: 90%;
 }
 
 :root {
@@ -15,10 +15,13 @@
 	--quartz: #8FA8B8;
 	--accent: #9FFFD9;
 	--stage: #D63B7A;
-	--display: 'Instrument Serif', 'Plate fallback', 'Times New Roman', serif;
-	--serif: var(--display);
-	--body: Inter, Arial, sans-serif;
-	--mono: 'JetBrains Mono', monospace;
+	/* Display type is one cut of Archivo: semi-condensed, between medium and semibold. */
+	--display: 'Archivo', 'Archivo fallback', Arial, sans-serif;
+	--display-weight: 550;
+	--display-width: 85%;
+	--display-axes: 'wdth' 85;
+	--body: 'IBM Plex Sans', Arial, sans-serif;
+	--mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
 
 	--nav-h: clamp(72px, 9svh, 94px);
 	--gutter: clamp(20px, 6.2vw, 110px);
@@ -67,8 +70,8 @@ h4 {
 	color: var(--ink);
 	font-family: var(--body);
 	font-weight: 600;
-	letter-spacing: -0.02em;
-	line-height: 1.15;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
 	text-wrap: balance;
 }
 
@@ -168,10 +171,12 @@ section[id],
 .page-title {
 	grid-column: 1 / span 7;
 	font-family: var(--display);
-	font-size: clamp(2.9rem, 7.2vw, 6.2rem);
-	font-weight: 400;
+	font-size: clamp(2.625rem, 5.6vw, 5.25rem);
+	font-weight: var(--display-weight);
 	letter-spacing: -0.02em;
-	line-height: 1;
+	font-stretch: var(--display-width);
+	font-variation-settings: var(--display-axes);
+	line-height: 1.02;
 }
 
 .page-lede {
@@ -180,6 +185,7 @@ section[id],
 	max-width: 34ch;
 	color: var(--ink-2);
 	font-size: clamp(1.05rem, 1.35vw, 1.22rem);
+	text-wrap: pretty;
 	line-height: 1.45;
 }
 
@@ -214,9 +220,12 @@ section[id],
 .chapter-title {
 	padding-right: 0.5em;
 	font-family: var(--display);
-	font-size: clamp(1.8rem, 2.7vw, 2.45rem);
-	font-weight: 400;
-	letter-spacing: -0.01em;
+	font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+	font-weight: var(--display-weight);
+	letter-spacing: -0.012em;
+	font-stretch: var(--display-width);
+	font-variation-settings: var(--display-axes);
+	line-height: 1.12;
 }
 
 .chapter-note {
@@ -246,10 +255,10 @@ section[id],
 	font-family: var(--mono);
 	padding-top: 0.22em;
 	color: var(--ink-2);
-	font-size: 0.92rem;
-	font-weight: 500;
+	font-size: 0.86rem;
+	font-weight: 400;
 	font-variant-numeric: tabular-nums;
-	line-height: 1.45;
+	line-height: 1.5;
 }
 
 .row-main {
@@ -257,10 +266,10 @@ section[id],
 }
 
 .row-title {
-	font-size: clamp(1.14rem, 1.5vw, 1.36rem);
+	font-size: clamp(1.1rem, 1.35vw, 1.25rem);
 	font-weight: 600;
-	letter-spacing: -0.015em;
-	line-height: 1.25;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
 }
 
 .row-org {
@@ -369,18 +378,21 @@ section[id],
 .ledger-kicker {
 	margin: 0 0 12px;
 	color: var(--ink-2);
-	font-size: 0.88rem;
-	font-weight: 600;
-	line-height: 1.3;
+	font-size: 0.82rem;
+	font-weight: 400;
+	font-family: var(--mono);
+	line-height: 1.45;
 }
 
 .ledger-title {
-	font-family: var(--serif);
-	font-size: clamp(1.2rem, 1.6vw, 1.42rem);
-	font-weight: 400;
+	font-family: var(--display);
+	font-size: clamp(1.2rem, 1.55vw, 1.4rem);
+	font-weight: var(--display-weight);
 	font-variant-numeric: lining-nums;
-	letter-spacing: -0.01em;
-	line-height: 1.28;
+	letter-spacing: 0;
+	font-stretch: var(--display-width);
+	font-variation-settings: var(--display-axes);
+	line-height: 1.22;
 }
 
 .ledger-item > p:not(.ledger-kicker) {
@@ -659,7 +671,6 @@ section[id],
 	}
 
 	.row-date {
-	font-family: var(--mono);
 		padding-top: 0;
 	}
 

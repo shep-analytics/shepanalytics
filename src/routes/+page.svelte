@@ -125,7 +125,7 @@
 	<section id="hero" bind:this={hero} style:--role-accent={roleAccents[role]}>
 		<div class="identity">
 			<h1>
-				<span class="name">Alex Sheppert<span class="sr-only">,</span></span>
+				<span class="name">Alex Sheppe<span class="kern">r</span>t<span class="sr-only">,</span></span>
 				<span class="degrees"><span class="sr-only">DO, PhD, MBA</span><span aria-hidden="true">DO · PhD · MBA</span></span>
 			</h1>
 			<p class="role">
@@ -405,31 +405,36 @@
 		align-items:center;
 		gap:.7em;
 		color:var(--accent);
-		font-size:clamp(14px,1.18vw,20px);
-		letter-spacing:.1em;
+		font-size:clamp(14px,1.12vw,19px);
+		letter-spacing:.09em;
 		margin-bottom:1.25em;
 	}
 	.degrees::before {margin-right:6px; animation: draw 1.15s var(--ease);transform-origin:left}
 	@keyframes draw {from {transform:scaleX(0)}}
 	.name {
-		font:400 min(10.15vw,170px)/1.02 var(--display);
-		letter-spacing:-.046em;
-		margin-left:-.025em;
+		font:var(--display-weight) min(7.8vw,131px)/1 var(--display);
+		font-stretch:var(--display-width);
+		font-variation-settings:var(--display-axes);
+		letter-spacing:-.018em;
+		margin-left:-.02em;
 		white-space:nowrap;
 	}
+	/* At display size the arm of the r runs into the t; open that one pair. */
+	.kern {letter-spacing:.01em}
 	.role {
 		white-space:nowrap;
-		font-size:min(1.82vw,30px);
-		letter-spacing:-.032em;
+		font-size:min(1.74vw,29px);
+		font-weight:500;
+		letter-spacing:-.01em;
 		color:#DCE5E8;
 		margin:1.12em 0 .55em;
-		line-height:1.4;
+		line-height:1.3;
 	}
 	.role span span {color:var(--ink)}
 	.tagline {
-		font:400 clamp(16px,1.2vw,19px)/1.5 var(--body);
+		font:400 clamp(16px,1.25vw,20px)/1.5 var(--body);
 		color:var(--ink);
-		letter-spacing:-.01em;
+		letter-spacing:0;
 		max-width:42ch;
 		text-wrap:balance;
 		margin:0 0 1.65em;
@@ -445,7 +450,7 @@
 		align-items:center;
 		gap:10px;
 		font-size:clamp(14px,1.08vw,18px);
-		font-weight:500;
+		font-weight:600;
 		text-decoration:none;
 		padding-block:10px;
 		transition:color .25s, background .25s;
@@ -547,9 +552,14 @@
 	.down:hover svg {transform:translateY(5px)}
 	section:not(#hero) {padding-block:clamp(56px,7vw,118px)}
 	.section-head {display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-	.section-title, .thesis,.recognition__title,.essay h3 {font:400 clamp(44px,5.8vw,96px)/1.04 var(--display);letter-spacing:-.025em}
-	.thesis {color:var(--ink);font-size:clamp(38px,4.75vw,80px);line-height:1.12;margin: .95em 0 1.25em;max-width:33ch}
-	.thesis__fix {font-style:italic;color:var(--accent)}
+	.section-title, .thesis,.recognition__title,.essay h3 {
+		font:var(--display-weight) clamp(36px,4.6vw,76px)/1.06 var(--display);
+		font-stretch:var(--display-width);
+		font-variation-settings:var(--display-axes);
+		letter-spacing:-.018em;
+	}
+	.thesis {color:var(--ink);font-size:clamp(32px,4vw,66px);line-height:1.14;letter-spacing:-.012em;margin: .95em 0 1.25em;max-width:33ch}
+	.thesis__fix {color:var(--accent)}
 	.about__grid,.recognition__grid,.writing__grid {display:grid;grid-template-columns:1.3fr 1fr;gap:7vw}
 	.about__body {font-size:clamp(17px,1.45vw,22px)}
 	.recognition__grid {margin:54px 0 80px;align-items:center;gap:5vw}
@@ -559,17 +569,17 @@
 	.is-close .stage__close {opacity:1}
 	.stage__bar,.stage__switch,.recognition__links {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 	.stage__bar {margin-top:16px;justify-content:space-between}
-	.stage__switch {font-size:14px}
+	.stage__switch {font-size:14px;font-weight:500}
 	.stage__switch button {padding-block:8px;border-bottom:1px solid transparent}
 	.stage__switch [aria-pressed=true] {color:var(--ink);border-color:var(--stage)}
 	.stage__caption {letter-spacing:0}
-	.recognition__title {font-size:clamp(40px,4.35vw,74px);margin-bottom:30px}
-	.recognition__links,.honor a,.essay__go {font-size:14px}
+	.recognition__title {font-size:clamp(32px,3.4vw,58px);line-height:1.1;margin-bottom:30px}
+	.recognition__links,.honor a,.essay__go {font-size:14px;font-weight:600}
 	.recognition a {text-decoration-color:var(--stage)}
 	.recognition .tlink {background-image:linear-gradient(var(--stage),var(--stage))}
 	.honor {display:grid;grid-template-columns:21% 1fr auto;gap:28px;padding:32px 0;border-top:1px solid var(--rule);align-items:baseline}
 	.honor__kicker {margin:0}
-	.honor__title {font-size:clamp(19px,1.65vw,27px);line-height:1.32;font-weight:500}
+	.honor__title {font-size:clamp(18px,1.45vw,24px);line-height:1.35;font-weight:600}
 	.honor__main p {margin-top:8px}
 	.honors__more,.writing__all {margin-top:42px}
 	.essay {display:block;text-decoration:none;color:var(--ink-2);padding:36px 0;border-bottom:1px solid var(--rule);overflow:hidden}
@@ -578,8 +588,8 @@
 	@keyframes pulse {to {transform:translateX(100%)}}
 	.essay__meta {display:flex;justify-content:space-between;margin-bottom:24px}
 	.essay__meta span:first-child,.essay__go {color:var(--accent)}
-	.essay h3 {font-size:clamp(34px,3vw,54px);margin-bottom:.5em}
-	.essay--lead h3 {font-size:clamp(46px,5vw,84px)}
+	.essay h3 {font-size:clamp(27px,2.35vw,42px);line-height:1.14;letter-spacing:-.012em;margin-bottom:.5em}
+	.essay--lead h3 {font-size:clamp(36px,4vw,68px);line-height:1.07;letter-spacing:-.018em}
 	.essay__go::after {content:' ↗'}
 	@media(max-width:900px) {
 		.about__grid,.recognition__grid,.writing__grid,.honor {grid-template-columns:1fr}
@@ -598,8 +608,8 @@
 		.identity {text-align:center;order:2;width:100%}
 		.degrees {justify-content:center;font-size:13px;margin-bottom:12px}
 		.degrees::after {content:'';width:42px;height:1px;background:var(--accent);margin-left:6px}
-		.name {font-size:min(18.3vw,100px)}
-		.role {font-size:min(4.38vw,22px);margin:14px 0 8px}
+		.name {font-size:min(15.4vw,100px)}
+		.role {font-size:min(4.2vw,22px);margin:14px 0 8px}
 		.tagline {font-size:15px;line-height:1.45;max-width:34ch;margin:0 auto 16px}
 		.plate {width:min(68vw,32svh)}
 		.tick--minor {display:none}
@@ -607,6 +617,7 @@
 		.actions a {font-size:min(3.55vw,16px);gap:5px}
 		.actions a:first-child {padding:0 1.15em;gap:8px}
 		.actions a:last-child {justify-self:center}
+		.honors__more {font-size:min(3.8vw,16px)}
 		.controls {position:static;order:3}
 		.down {display:none}
 	}
