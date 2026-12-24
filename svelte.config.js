@@ -9,7 +9,9 @@ const config = {
 		}),
 		paths: {
 			relative: false
-		}
+		},
+		// Every page's CSS is about 6 kB compressed: ship it in the document, not behind a second round trip.
+		inlineStyleThreshold: 20000
 	}
 };
 
