@@ -21,7 +21,7 @@ export async function launch() {
 		'--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run',
 		'--disable-extensions', '--disable-background-networking', '--hide-scrollbars',
 		// Software WebGL renders the same everywhere, with or without a GPU.
-		'--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+		'--disable-gpu', '--enable-unsafe-swiftshader',
 		// Nothing outside the build can slow or fail a run.
 		'--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
 		'about:blank'
@@ -69,10 +69,9 @@ export async function launch() {
 	}
 
 	return {
-		/** A tab in its own browser context. `onEvent` receives every protocol event of the tab. */
+		/** A tab in its own window, so it counts as visible. `onEvent` receives every protocol event of the tab. */
 		async tab(onEvent) {
-			const { browserContextId } = await send('Target.createBrowserContext');
-			const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
+			const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true });
 			const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
 			const call = (method, params) => send(method, params, sessionId);
 			const listener = (m) => m.sessionId === sessionId && onEvent(m.method, m.params);
@@ -98,7 +97,7 @@ export async function launch() {
 			}
 
 			// An open tab keeps drawing its WebGL scene and takes CPU from the others.
-			const close = () => (listeners.delete(listener), send('Target.disposeBrowserContext', { browserContextId }));
+			const close = () => (listeners.delete(listener), send('Target.closeTarget', { targetId }));
 
 			return { call, evaluate, until, close };
 		},
