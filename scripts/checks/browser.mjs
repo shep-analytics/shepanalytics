@@ -37,6 +37,7 @@ const lap = (label) => {
 	timings.push(`${label} ${((performance.now() - last) / 1000).toFixed(1)}s`);
 	last = performance.now();
 };
+lap('Chrome start');
 
 /** Runs `steps` in a fresh tab; any page error or failed step becomes a problem under `name`. */
 async function scenario(name, { width, height = 844, reducedMotion }, steps) {
