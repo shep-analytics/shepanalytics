@@ -108,10 +108,10 @@ for (const [route, { html, all, ids }] of pages) {
 	const canonical = only('canonical link', all.filter((t) => t.attrs.rel === 'canonical'))?.attrs.href;
 	if (canonical !== base) fail(`canonical is ${canonical}, expected ${base}`);
 	if (meta('og:url') !== base) fail('og:url does not match the canonical URL');
-	for (const key of ['og:title', 'og:description', 'twitter:title', 'twitter:description']) {
+	for (const key of ['og:title', 'og:description', 'og:image', 'twitter:title', 'twitter:description', 'twitter:image']) {
 		if (!meta(key)) fail(`empty ${key}`);
 	}
-	for (const key of ['og:image', 'twitter:image']) checkUrl(route, meta(key) ?? '', base);
+	for (const { attrs } of all) if (/^(og|twitter):image$/.test(attrs.property ?? attrs.name)) checkUrl(route, attrs.content, base);
 	for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
 		try {
 			JSON.parse(json);
