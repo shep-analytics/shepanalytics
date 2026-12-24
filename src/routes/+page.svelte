@@ -559,7 +559,7 @@
 		letter-spacing:-.018em;
 	}
 	.thesis {color:var(--ink);font-size:clamp(32px,4vw,66px);line-height:1.14;letter-spacing:-.012em;margin: .95em 0 1.25em;max-width:33ch}
-	.thesis__fix {color:var(--accent)}
+	.thesis__fix {display:block;color:var(--accent)}
 	.about__grid,.recognition__grid,.writing__grid {display:grid;grid-template-columns:1.3fr 1fr;gap:7vw}
 	.about__body {font-size:clamp(17px,1.45vw,22px)}
 	.recognition__grid {margin:54px 0 80px;align-items:center;gap:5vw}
