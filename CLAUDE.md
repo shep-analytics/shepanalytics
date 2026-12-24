@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Build Tool**: Vite 5
 - **3D Graphics**: Three.js 0.160 via Threlte (Svelte wrapper)
 - **Animation**: GSAP 3.12
-- **Styling**: Bootstrap 5 (CDN) + custom CSS
+- **Styling**: custom CSS (`src/app.css` + scoped component styles)
 - **Deployment**: Vercel (static adapter)
 
 ## Common Commands
@@ -28,7 +28,7 @@ npm run preview    # Preview production build
 
 ```
 src/
-├── app.html                    # HTML shell (loads vendor CDN scripts)
+├── app.html                    # HTML shell (meta, icons, Google Fonts)
 ├── lib/components/             # Reusable Svelte components
 │   ├── NeuralNetwork.svelte    # Main 3D neural network visualization
 │   ├── LoadingScene.svelte     # Loading screen with 3D animation
@@ -48,8 +48,7 @@ static/
 ├── assets/
 │   ├── css/style.css           # Main stylesheet
 │   ├── js/main.js              # Vanilla JS utilities
-│   ├── img/                    # Images (headshot, portfolio, etc.)
-│   └── vendor/                 # Third-party libraries (AOS, Swiper, etc.)
+│   └── img/                    # Photos: .jpg originals + -<width>.webp variants used by <picture>
 └── forms/contact.php           # Contact form handler
 ```
 
@@ -79,23 +78,14 @@ The neural network visualization uses Threlte Canvas. Key components:
 
 - `src/routes/+page.svelte` - Main portfolio content (hero, about, skills, resume, contact)
 - `src/lib/components/StethoscopeCursor.svelte` - Custom animated cursor
-- `static/assets/css/style.css` - Primary stylesheet
-- `static/assets/js/main.js` - Bootstrap/vendor initialization
-
-## Vendor Libraries (loaded via CDN in app.html)
-
-- AOS - Scroll animations
-- Glightbox - Image lightbox
-- Swiper - Carousels
-- Typed.js - Typewriter effect
-- Isotope - Portfolio filtering
-- Pure Counter - Number animations
+- `src/app.css` - Primary stylesheet
+- `static/assets/css/style.css`, `static/assets/js/main.js` - legacy template files, not loaded by any page
 
 ## Coding Conventions
 
 - Svelte components use TypeScript where beneficial (`<script lang="ts">`)
 - Three.js objects must be properly disposed in `onDestroy`
-- CSS uses Bootstrap utilities where possible, custom styles in style.css
+- CSS lives in `src/app.css` and scoped component `<style>` blocks
 - Animation timing uses GSAP timelines for complex sequences
 
 ## How to work here (the loop)
