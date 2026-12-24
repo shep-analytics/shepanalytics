@@ -54,7 +54,6 @@
 	function onKeydown(event) {
 		if (event.key === 'Escape') open = false;
 	}
-
 </script>
 
 <svelte:window on:keydown={onKeydown} />
@@ -66,7 +65,7 @@
 		{/each}
 	</svg>
 	<canvas bind:this={canvas}></canvas>
-	</div>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="bar" class:open>
@@ -144,7 +143,6 @@
 	.rendering .etch {opacity:0;transition:opacity .8s}
 	.rendering canvas {opacity:1;transition:opacity .8s}
 	@media print { .ground {display:none} }
-	.bar__name { gap: 12px; }
 	.bar__name svg { transition: transform 800ms var(--ease); }
 	.bar__name:hover svg { transform: rotate(60deg); }
 
@@ -184,8 +182,8 @@
 	.bar__name {
 		display: inline-flex;
 		align-items: center;
+		gap: 12px;
 		color: var(--ink);
-		font-family: var(--body);
 		font-size: 1.0625rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
@@ -315,7 +313,6 @@
 			padding: 18px 0;
 			border-bottom: 1px solid var(--rule);
 			color: var(--ink);
-			font-family: var(--body);
 			font-size: 1.55rem;
 			font-weight: 600;
 			letter-spacing: -0.015em;
@@ -326,7 +323,6 @@
 		.drawer a::after {
 			content: '\2192';
 			color: var(--ink-2);
-			font-family: var(--body);
 			font-size: 1.1rem;
 			font-weight: 400;
 		}
@@ -362,7 +358,6 @@
 
 	.foot__name a {
 		color: var(--ink);
-		font-family: var(--body);
 		font-weight: 600;
 		letter-spacing: -0.01em;
 		text-decoration: none;

@@ -117,8 +117,7 @@ a:hover {
 	color: var(--paper);
 }
 
-section[id],
-[id].anchor {
+section[id] {
 	scroll-margin-top: calc(var(--nav-h) + 12px);
 }
 
@@ -404,8 +403,7 @@ section[id],
 	margin-top: 14px;
 }
 
-.ledger-item > .tlink,
-.ledger-item > p + .tlink {
+.ledger-item > .tlink {
 	margin-top: 14px;
 }
 
@@ -610,24 +608,6 @@ section[id],
 	transform: none;
 }
 
-/* Photographs unroll once inside their fixed frame, always at full strength. The
-   action adds `armed` itself, only while the frame is still below the fold, and
-   the covered part is the foot of the print, the last to scroll into view. */
-.rv-print > * {
-	clip-path: inset(0);
-}
-
-.rv-print.in > * {
-	transition:
-		transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
-		clip-path 950ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rv-print.armed:not(.in) > * {
-	clip-path: inset(0 0 40% 0);
-	transform: scale(1.035);
-}
-
 /* ---------- Responsive ---------- */
 
 @media (max-width: 859px) {
@@ -695,9 +675,7 @@ section[id],
 
 	.js .rv-rule,
 	.js .rv-rise,
-	.js .rv-fade,
-	.rv-print.armed:not(.in) > * {
-		clip-path: none;
+	.js .rv-fade {
 		transform: none;
 	}
 }
@@ -714,11 +692,6 @@ section[id],
 	.js .rv-rule,
 	.js .rv-rise,
 	.js .rv-fade {
-		transform: none !important;
-	}
-
-	.rv-print > * {
-		clip-path: none !important;
 		transform: none !important;
 	}
 }

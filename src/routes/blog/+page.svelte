@@ -91,7 +91,6 @@
 	.writing__label {
 		margin-bottom: clamp(18px, 2vw, 26px);
 		color: var(--ink-2);
-		font-family: var(--body);
 		font-size: 0.92rem;
 		font-weight: 600;
 		letter-spacing: 0;
@@ -188,7 +187,6 @@
 	.follow p {
 		margin: 0;
 		color: var(--ink);
-		font-family: var(--body);
 		font-size: clamp(1.05rem, 1.35vw, 1.2rem);
 		font-weight: 500;
 		letter-spacing: -0.005em;

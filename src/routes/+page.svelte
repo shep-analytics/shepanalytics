@@ -267,7 +267,6 @@
 
 				<div class="recognition__text">
 					<h3 class="recognition__title rv-rise" use:reveal>2026 KLAS Emerging Solutions Top 20</h3>
-					<span class="recognition__rule rv-rule" use:reveal></span>
 					<p>
 						<a href="https://maticinside.ai/">Matic Inside</a> was named to the 2026 KLAS Emerging Solutions Top 20 in the Improve Clinician Experience category. I accepted the award on the Insights Stage at HLTH USA in November 2026.
 					</p>

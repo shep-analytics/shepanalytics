@@ -119,7 +119,7 @@
 				<p class="email-line">
 					<a class="email" href="mailto:admin@sheppertenterprises.com">admin@sheppertenterprises.com</a>
 				</p>
-				<p class="responds">Typically responds within one business day (Pacific Time).</p>
+				<p>Typically responds within one business day (Pacific Time).</p>
 			</div>
 		</div>
 	</section>
@@ -190,16 +190,11 @@
 	}
 
 	.email {
-		font-family: var(--body);
 		font-size: clamp(1.35rem, 3vw, 2.4rem);
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		line-height: 1.15;
 		overflow-wrap: anywhere;
-	}
-
-	.responds {
-		color: var(--ink-2);
 	}
 
 	@media (max-width: 859px) {

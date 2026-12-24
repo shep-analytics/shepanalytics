@@ -16,11 +16,9 @@
 	];
 
 	let current = '';
-	let printResume;
+	const printResume = () => window.print();
 
 	onMount(() => {
-		printResume = () => window.print();
-		if (typeof IntersectionObserver === 'undefined') return;
 		const io = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
@@ -504,7 +502,6 @@
 		overflow-x: auto;
 		white-space: nowrap;
 		scrollbar-width: none;
-		-webkit-overflow-scrolling: touch;
 	}
 
 	.jumpbar__list::-webkit-scrollbar {
@@ -592,7 +589,7 @@
 		padding-top: clamp(16px, 1.3vw, 18px);
 	}
 
-	/* Dense reference text: links carry a muted hairline, ultramarine on hover. */
+	/* Dense reference text: links carry a muted hairline, mint on hover. */
 	.chapter-body a:not(.tlink) {
 		text-decoration-color: var(--rule);
 	}
