@@ -64,7 +64,7 @@ Production sends `max-age=0, must-revalidate` for `/_app/immutable/*`, so a retu
 
 ### 6. Build time is not a bottleneck (low, measured)
 
-Builds used 14.1-14.5 s of CPU before and about 12.1 s after. Wall time was 33-110 s depending on machine load, so it is not a useful figure here. There is no 10x available.
+Builds used 14.1-14.5 s of CPU before and 12.1-12.4 s after (two runs each). Wall time was 33-110 s depending on machine load, so it is not a useful figure here. There is no 10x available.
 
 ## Verification
 
