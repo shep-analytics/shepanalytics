@@ -10,15 +10,16 @@
 		'Clinical AI researcher',
 		'Physician-engineer'
 	];
-	const chapters = ['Focus', 'Thesis', 'Exposure', 'Writing'];
+	// Mint, HLTH rose lifted for small type, ice cyan, corridor quartz.
+	const roleAccents = ['#9FFFD9', '#F472A8', '#87D9EF', '#E8C99B'];
 	let stageView = 'wide';
-	let role = 0, shown = 0, chapter = 0, dialAngle = 0;
+	let role = 0, shown = 0, dialAngle = 0;
 	let paused = false;
-	let hero, phrase, select, toggle;
+	let hero, plate, phrase, select, toggle;
 
 	onMount(() => {
 		optics.home = true;
-		optics.copy = [...hero.parentElement.querySelectorAll('aside, .identity, .controls, .section-head, .thesis, .about__body, .about__index, .stage__bar, .recognition__text, .honor, .honors__more, .essay, .writing__all')];
+		optics.copy = [...hero.parentElement.querySelectorAll('.identity, .controls, .section-head, .thesis, .about__body, .about__index, .stage__bar, .recognition__text, .honor, .honors__more, .essay, .writing__all')];
 		const narrow = window.matchMedia('(max-width: 768px)');
 		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 		let clock, swap, inView = true, dead = false, context;
@@ -57,12 +58,17 @@
 		});
 		watcher.observe(hero);
 		document.addEventListener('visibilitychange', schedule);
-		const sections = [...hero.parentElement.querySelectorAll('section')];
-		function track() {
-			chapter = Math.max(0, sections.findLastIndex(s => s.getBoundingClientRect().top <= window.innerHeight * .45));
+		// Measured with the page at rest: the canvas is fixed, so its composition holds while the plate scrolls off.
+		function locate() {
+			const r = plate.getBoundingClientRect();
+			optics.plate.x = (r.left + r.width / 2) / window.innerWidth;
+			optics.plate.y = 1 - (r.top + window.scrollY + r.height / 2) / window.innerHeight;
 		}
-		window.addEventListener('scroll', track, { passive: true });
-		track();
+		// The copy block changes height as fonts land, which moves the plate in the mobile column.
+		const layout = new ResizeObserver(locate);
+		[hero, plate, hero.querySelector('.identity')].forEach((el) => layout.observe(el));
+		window.addEventListener('resize', locate);
+		locate();
 		async function choreography() {
 			paused = motion.matches;
 			schedule();
@@ -96,7 +102,8 @@
 			swap?.cancel();
 			clearTimeout(clock);
 			document.removeEventListener('visibilitychange', schedule);
-			window.removeEventListener('scroll', track);
+			layout.disconnect();
+			window.removeEventListener('resize', locate);
 			motion.removeEventListener('change', choreography);
 		};
 	});
@@ -115,8 +122,7 @@
 </svelte:head>
 
 <main id="main">
-	<aside aria-hidden="true"><i></i> 0{chapter+1} / {chapters[chapter]}</aside>
-	<section id="hero" bind:this={hero}>
+	<section id="hero" bind:this={hero} style:--role-accent={roleAccents[role]}>
 		<div class="identity">
 			<h1>
 				<span class="name">Alex Sheppert<span class="sr-only">,</span></span>
@@ -126,6 +132,7 @@
 				<span class="sr-only">I'm a physician building AI for healthcare, a healthcare technology founder, a clinical AI researcher, and a physician-engineer.</span>
 				<span aria-hidden="true">I'm a <span bind:this={phrase}>{roles[shown]}</span></span>
 			</p>
+			<p class="tagline">Physician-engineer building AI systems that solve real clinical problems.</p>
 			<div class="actions">
 				{#each [['/contact','Work with me'],['/resume','Resume'],['/blog','Writing'],['/patients','For current patients']] as [path, label], i}
 					<a href={path}>
@@ -139,26 +146,23 @@
 			</div>
 		</div>
 
-		<div class="plate">
+		<div class="plate" bind:this={plate}>
 			<div class="portrait">
 				<img src="/assets/img/headshot-clinical.jpg" alt="Alex Sheppert in a white coat in a sunlit clinic corridor" width="933" height="1400" fetchpriority="high" decoding="sync" />
 			</div>
 			<svg class="scale" viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true">
-				<circle r="296" opacity=".3"/>
-				<circle r="264" opacity=".75"/>
-				<circle r="254" opacity=".5"/>
+				<circle r="254" stroke-width=".75" opacity=".48"/>
+				<circle r="292" stroke-width=".65" opacity=".24"/>
 				{#each [0,90,180,270] as angle}
-					<g transform="rotate({angle})">
-						<path d="M-290 -274h32m-16 -16v32M-313 0h55" stroke="var(--accent)"/>
-						<path d="M-274 -255v510" stroke-dasharray="2 6" opacity=".32"/>
-					</g>
+					<path transform="rotate({angle})" d="M-302 0h10" stroke="var(--quartz)" stroke-width=".9" opacity=".65"/>
 				{/each}
 				<g class="dial" style:--rotation={dialAngle+'deg'}>
-					{#each Array(240) as _, i}
-						<path transform="rotate({i * 1.5})" d="M0 -285v{i%10 === 0 ? 15 : i%5 === 0 ? 10 : 5}" opacity={i%5 === 0 ? .95 : .55}/>
+					{#each Array(48) as _, i}
+						{@const [length, opacity, width] = i%12 === 0 ? [10,.75,.85] : i%4 === 0 ? [6,.42,.7] : [3,.2,.6]}
+						<path class:tick--minor={i%4 !== 0} transform="rotate({i * 7.5})" d="M0 -282v{length}" {opacity} stroke-width={width}/>
 					{/each}
-					<path d="M-296 0A296 296 0 0 1 -148 -256.34" stroke="var(--accent)" stroke-width="1.6"/>
-					<circle cx="-148" cy="-256.34" r="4" fill="var(--accent)" stroke="none" class="light"/>
+					<path class="arc" d="M-292 0A292 292 0 0 1 -146 -252.88" stroke="var(--role-accent, var(--accent))" stroke-width="1.5" stroke-linecap="round"/>
+					<circle class="arc" cx="-146" cy="-252.88" r="3" fill="var(--role-accent, var(--accent))" stroke="none"/>
 				</g>
 			</svg>
 		</div>
@@ -385,31 +389,16 @@
 		0% {transform:scaleX(0)}
 		100% {transform:scaleX(1); opacity:0}
 	}
-	aside, .degrees, .controls, .essay__meta, .honor__kicker, .stage__caption {
+	.degrees, .controls, .essay__meta, .honor__kicker, .stage__caption {
 		font: 400 12px/1.5 var(--mono);
 		letter-spacing: .08em;
 	}
-	aside {
-		position: fixed;
-		z-index: 2;
-		right: 1.9vw;
-		top: 50%;
-		transform: translateY(-50%);
-		writing-mode: vertical-rl;
-		text-transform: uppercase;
-		letter-spacing: .19em;
-		font-size: 11px;
-		display: flex;
-		align-items: center;
-		gap: 16px;
-	}
-	aside i, .degrees::before {
+	.degrees::before {
 		content: '';
 		width: 42px;
 		height: 1px;
 		background: var(--accent);
 	}
-	aside i {width:1px; height:34px}
 	h1 {display:flex;flex-direction:column-reverse}
 	.degrees {
 		display:flex;
@@ -433,10 +422,18 @@
 		font-size:min(1.82vw,30px);
 		letter-spacing:-.032em;
 		color:var(--ink-2);
-		margin:1.12em 0 1.9em;
+		margin:1.12em 0 .55em;
 		line-height:1.4;
 	}
 	.role span span {color:var(--ink)}
+	.tagline {
+		font:400 clamp(16px,1.2vw,19px)/1.5 var(--body);
+		color:var(--ink);
+		letter-spacing:-.01em;
+		max-width:42ch;
+		text-wrap:balance;
+		margin:0 0 1.65em;
+	}
 	.actions {
 		display:grid;
 		grid-template-columns:repeat(3,max-content);
@@ -476,8 +473,8 @@
 		color:var(--quartz);
 	}
 	.scale, .portrait {position:absolute;inset:0;width:100%;overflow:visible}
-	.dial {transform-origin:0 0;transform:rotate(var(--rotation)); transition:transform 1.8s var(--ease)}
-	.light {filter:drop-shadow(0 0 5px var(--accent))}
+	.dial {transform-origin:0 0;transform:rotate(var(--rotation)); transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+	.arc {transition:stroke .6s, fill .6s}
 	.portrait {
 		inset:7.75%;
 		width:auto;
@@ -539,8 +536,9 @@
 		transition:transform .35s;
 		transform-origin:bottom;
 	}
-	.controls [aria-pressed=true] span::before {box-shadow:0 0 7px var(--accent); transform:scaleY(1.45)}
-	.controls button:hover,.controls [aria-pressed=true] {color:var(--accent)}
+	.controls [aria-pressed=true] span::before {box-shadow:0 0 7px var(--role-accent, var(--accent)); transform:scaleY(1.45)}
+	.controls button:not([aria-pressed=true]):hover {color:var(--accent)}
+	.controls [aria-pressed=true] {color:var(--role-accent, var(--accent))}
 	.pause {
 		width:38px;height:38px;border:1px solid var(--rule-strong);
 		border-radius:50%;display:grid;place-items:center;color:var(--ink)
@@ -584,7 +582,6 @@
 	.essay--lead h3 {font-size:clamp(46px,5vw,84px)}
 	.essay__go::after {content:' ↗'}
 	@media(max-width:900px) {
-		aside {display:none}
 		.about__grid,.recognition__grid,.writing__grid,.honor {grid-template-columns:1fr}
 		.honor {gap:12px;justify-items:start}
 		.writing__grid {gap:0}
@@ -602,8 +599,10 @@
 		.degrees {justify-content:center;font-size:13px;margin-bottom:12px}
 		.degrees::after {content:'';width:42px;height:1px;background:var(--accent);margin-left:6px}
 		.name {font-size:min(18.3vw,100px)}
-		.role {font-size:min(4.38vw,22px);margin:14px 0 22px}
-		.plate {width:min(77vw,38svh)}
+		.role {font-size:min(4.38vw,22px);margin:14px 0 8px}
+		.tagline {font-size:15px;line-height:1.45;max-width:34ch;margin:0 auto 16px}
+		.plate {width:min(68vw,32svh)}
+		.tick--minor {display:none}
 		.actions {justify-content:center;column-gap:4vw;row-gap:9px}
 		.actions a {font-size:min(3.55vw,16px);gap:5px}
 		.actions a:first-child {padding:0 1.15em;gap:8px}
