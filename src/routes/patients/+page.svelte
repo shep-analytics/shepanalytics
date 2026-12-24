@@ -23,7 +23,10 @@
 	</div>
 
 	<section class="wrap intro">
-		<img class="intro__photo" src="/assets/img/headshot-clinical.jpg" alt="Dr. Alex Sheppert in a white coat at the clinic" width="933" height="1400" fetchpriority="high" decoding="async" />
+		<picture>
+			<source type="image/webp" srcset="/assets/img/headshot-clinical-480.webp 480w, /assets/img/headshot-clinical-720.webp 720w, /assets/img/headshot-clinical-933.webp 933w" sizes="(max-width: 599px) 58vw, (max-width: 859px) 43vw, 28vw" />
+			<img class="intro__photo" src="/assets/img/headshot-clinical.jpg" alt="Dr. Alex Sheppert in a white coat at the clinic" width="933" height="1400" fetchpriority="high" decoding="async" />
+		</picture>
 		<div class="intro__text">
 			<p class="welcome">Welcome. This page has the information current patients need most: where I practice, how to reach my care team, and how to use your patient portal.</p>
 			<div class="emergency" role="note" aria-labelledby="emergency-title">
@@ -110,6 +113,8 @@
 	.intro__photo {
 		grid-column: 1 / span 4;
 		width: 100%;
+		/* The original's ratio: resized variants round to whole pixels. */
+		aspect-ratio: 933 / 1400;
 	}
 
 	.intro__text {

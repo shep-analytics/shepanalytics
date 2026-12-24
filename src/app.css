@@ -56,6 +56,16 @@ body {
 	overflow-x: clip;
 }
 
+/* Format and size selection only; the img inside stays the layout box. */
+picture {
+	display: contents;
+}
+
+/* Not hidden by browsers; unhidden it becomes a grid item of the picture's parent. */
+picture > source {
+	display: none;
+}
+
 img {
 	display: block;
 	max-width: 100%;

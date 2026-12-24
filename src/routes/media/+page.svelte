@@ -77,7 +77,10 @@
 	<section class="press" aria-labelledby="press-photo">
 		<figure class="wrap press__grid">
 			<a class="press__img" href="/assets/img/klas-hlth-2026-wide.jpg" target="_blank" rel="noopener noreferrer">
-				<img src="/assets/img/klas-hlth-2026-wide.jpg" alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award" width="1600" height="1200" loading="lazy" decoding="async" />
+				<picture>
+					<source type="image/webp" srcset="/assets/img/klas-hlth-2026-wide-640.webp 640w, /assets/img/klas-hlth-2026-wide-960.webp 960w, /assets/img/klas-hlth-2026-wide-1280.webp 1280w, /assets/img/klas-hlth-2026-wide-1600.webp 1600w" sizes="(max-width: 859px) 88vw, min(58vw, 964px)" />
+					<img src="/assets/img/klas-hlth-2026-wide.jpg" alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award" width="1600" height="1200" loading="lazy" decoding="async" />
+				</picture>
 			</a>
 			<figcaption class="press__cap rv-fade" use:reveal>
 				<h2 id="press-photo" class="chapter-title">Press Photo</h2>
@@ -94,7 +97,10 @@
 				<h2 id="downloads-links" class="chapter-title">Downloads &amp; Links</h2>
 			</div>
 			<div class="chapter-body downloads">
-				<img class="downloads__thumb" src="/assets/img/headshot.jpg" alt="Alex Sheppert headshot" width="702" height="602" loading="lazy" decoding="async" />
+				<picture>
+					<source type="image/webp" srcset="/assets/img/headshot-264.webp 264w, /assets/img/headshot-396.webp 396w" sizes="132px" />
+					<img class="downloads__thumb" src="/assets/img/headshot.jpg" alt="Alex Sheppert headshot" width="702" height="602" loading="lazy" decoding="async" />
+				</picture>
 				<ul class="cite-list">
 					<li><a href="/assets/img/headshot.jpg" target="_blank" rel="noopener noreferrer">Headshot</a> — high-res headshot available on request</li>
 					<li><a href="/assets/img/klas-hlth-2026-wide.jpg" download>Press photo</a> — HLTH USA 2026, KLAS award (1600×1200 JPEG)</li>
@@ -183,6 +189,8 @@
 
 	.downloads__thumb {
 		width: 132px;
+		/* The original's ratio: resized variants round to whole pixels. */
+		aspect-ratio: 702 / 602;
 	}
 
 	.email-line {
