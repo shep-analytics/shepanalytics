@@ -166,7 +166,7 @@
 				</g>
 			</svg>
 		</div>
-		<div class="controls" role="group" aria-label="Focal plane">
+		<div class="controls" role="group" aria-label="Roles">
 			{#each roles as title, i}
 				<button {title} aria-label={title} aria-pressed={role === i} on:click={() => select(i)}>
 					<span>0{i+1}</span>
@@ -421,7 +421,7 @@
 		white-space:nowrap;
 		font-size:min(1.82vw,30px);
 		letter-spacing:-.032em;
-		color:var(--ink-2);
+		color:#DCE5E8;
 		margin:1.12em 0 .55em;
 		line-height:1.4;
 	}

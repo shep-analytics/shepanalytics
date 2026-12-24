@@ -52,7 +52,7 @@ void main(){
 	float fold = sin(x*7. + drift + .12 + y*4.);
 	float ridge = y - .19 + fold*.086 + .045*cos(12.*x + 8.*y + drift)
 		- .62*pow(x,4.) + .12*(x-.4)*(y-.7);
-	float ph0 = (ridge + .06*sin(12.*ridge + .4 + 3.*x))*78. + 1.6*sin(x*13.+y*9.+drift+1.);
+	float ph0 = (ridge + .06*sin(12.*ridge + .4 + 3.*x))*54. + 1.6*sin(x*13.+y*9.+drift+1.);
 	// 02: radial wavefronts leaving the aperture.
 	float ph1 = r*14. - time*.12 + .35*sin(r*6. + time*.2);
 	// 03: loss landscape, a saddle with diagonal asymptotes.
