@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm run check:source && npm run build && npm run check:dist && npm run check:browser",
+    "check:source": "node scripts/checks/source.mjs",
+    "check:dist": "node scripts/checks/dist.mjs",
+    "check:browser": "node scripts/checks/browser.mjs"
   },
   "dependencies": {
     "@threlte/core": "^7.0.0",
