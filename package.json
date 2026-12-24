@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "node scripts/check.mjs",
+    "eval": "node scripts/eval.mjs",
+    "visual": "node scripts/visual.mjs"
   },
   "dependencies": {
     "@threlte/core": "^7.0.0",
