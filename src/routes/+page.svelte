@@ -12,12 +12,14 @@
 	];
 	const chapters = ['Focus', 'Thesis', 'Exposure', 'Writing'];
 	let stageView = 'wide';
-	let role = 0, shown = 0, chapter = 0;
+	let role = 0, shown = 0, chapter = 0, dialAngle = 0;
 	let paused = false;
 	let hero, phrase, select, toggle;
 
 	onMount(() => {
 		optics.home = true;
+		optics.copy = [...hero.parentElement.querySelectorAll('aside, .identity, .controls, .section-head, .thesis, .about__body, .about__index, .stage__bar, .recognition__text, .honor, .honors__more, .essay, .writing__all')];
+		const narrow = window.matchMedia('(max-width: 768px)');
 		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 		let clock, swap, inView = true, dead = false, context;
 		function schedule() {
@@ -26,16 +28,21 @@
 				clock = setTimeout(() => select((role + 1) % roles.length), 6000);
 		}
 		select = (i) => {
+			// Shortest way round, accumulated: 04 to 01 is one quarter turn forward.
+			dialAngle += (((i - role + 5) % 4) - 1) * 90;
+			optics.turn = dialAngle / 90;
 			role = optics.role = i;
 			swap?.cancel();
 			if (motion.matches || shown === i) {
 				shown = i;
 			} else {
-				swap = phrase.animate([{opacity:1}, {opacity:0}], {duration:120, fill:'forwards'});
+				// The centered mobile row shifts with each phrase, so there the whole row fades.
+				const line = narrow.matches ? phrase.parentElement : phrase;
+				swap = line.animate([{opacity:1}, {opacity:0}], {duration:120, fill:'forwards'});
 				swap.onfinish = () => {
 					shown = role;
 					swap.cancel();
-					swap = phrase.animate([{opacity:0}, {opacity:1}], {duration:180});
+					swap = line.animate([{opacity:0}, {opacity:1}], {duration:180});
 				};
 			}
 			schedule();
@@ -76,13 +83,15 @@
 				});
 				gsap.to(optics, {edge: 1, scrollTrigger: scrub('#blog', 'top 100%', 'top 35%')});
 			}, hero.parentElement);
+			await document.fonts.ready;
+			if (!dead) ScrollTrigger.refresh();
 		}
 		choreography();
 		motion.addEventListener('change', choreography);
 		return () => {
 			dead = true;
 			context?.revert();
-			Object.assign(optics, { home:false, depth:0, stage:0, edge:0, role:0 });
+			Object.assign(optics, { home:false, depth:0, stage:0, edge:0, role:0, turn:0, copy:[] });
 			watcher.disconnect();
 			swap?.cancel();
 			clearTimeout(clock);
@@ -144,7 +153,7 @@
 						<path d="M-274 -255v510" stroke-dasharray="2 6" opacity=".32"/>
 					</g>
 				{/each}
-				<g class="dial" style:--rotation={role*90+'deg'}>
+				<g class="dial" style:--rotation={dialAngle+'deg'}>
 					{#each Array(240) as _, i}
 						<path transform="rotate({i * 1.5})" d="M0 -285v{i%10 === 0 ? 15 : i%5 === 0 ? 10 : 5}" opacity={i%5 === 0 ? .95 : .55}/>
 					{/each}
@@ -467,7 +476,7 @@
 		color:var(--quartz);
 	}
 	.scale, .portrait {position:absolute;inset:0;width:100%;overflow:visible}
-	.dial {transform-box:view-box;transform-origin:center;transform:rotate(var(--rotation)); transition:transform 1.8s var(--ease)}
+	.dial {transform-origin:0 0;transform:rotate(var(--rotation)); transition:transform 1.8s var(--ease)}
 	.light {filter:drop-shadow(0 0 5px var(--accent))}
 	.portrait {
 		inset:7.75%;
@@ -490,7 +499,9 @@
 		content:'';
 		position:absolute;
 		inset:0;
-		background:radial-gradient(circle,transparent 38%, #0f1d2230 65%, #081115cd 99%),
+		/* First layer: petrol into warm umber over the corridor, spent before the face and coat. */
+		background:radial-gradient(ellipse 31% 55% at 0 36%,#13201fb0,#2d281d6b 50%,#2d281d22 78%,transparent),
+			radial-gradient(circle,transparent 38%, #0f1d2230 65%, #081115cd 99%),
 			linear-gradient(90deg,#0f1d2266,transparent 38%,transparent 66%,#0f1d2244);
 		box-shadow:inset 0 0 36px #081115a6;
 		border-radius:50%;
@@ -579,7 +590,7 @@
 		.writing__grid {gap:0}
 		.actions {gap:14px}
 	}
-	@media(max-width:760px) {
+	@media(max-width:768px) {
 		#hero {
 			display:flex;flex-direction:column;
 			padding:3svh var(--edge) 4svh;
@@ -591,7 +602,7 @@
 		.degrees {justify-content:center;font-size:13px;margin-bottom:12px}
 		.degrees::after {content:'';width:42px;height:1px;background:var(--accent);margin-left:6px}
 		.name {font-size:min(18.3vw,100px)}
-		.role {font-size:min(4.38vw,22px);margin:14px auto 22px;width:18.4em;text-align:left}
+		.role {font-size:min(4.38vw,22px);margin:14px 0 22px}
 		.plate {width:min(77vw,38svh)}
 		.actions {justify-content:center;column-gap:4vw;row-gap:9px}
 		.actions a {font-size:min(3.55vw,16px);gap:5px}

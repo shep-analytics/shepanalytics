@@ -19,8 +19,7 @@
 			}
 			const { instrument } = await import('$lib/instrument.js');
 			if (!disposed && !motion.matches && !stop) {
-				stop = instrument(canvas, optics);
-				rendering = !!stop;
+				stop = instrument(canvas, optics, (live) => (rendering = live));
 			}
 		}
 		mountLens();

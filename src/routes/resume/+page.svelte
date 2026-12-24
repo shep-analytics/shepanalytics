@@ -563,10 +563,13 @@
 	}
 
 	.row {
-		grid-template-columns: 13.5rem minmax(0, 1fr);
+		grid-template-columns: 14.5rem minmax(0, 1fr);
+		column-gap: 2rem;
 	}
 
 	.row-date {
+		padding-top: 0.4em;
+		font-size: 0.82rem;
 		white-space: nowrap;
 	}
 
