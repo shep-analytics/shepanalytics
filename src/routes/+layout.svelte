@@ -2,6 +2,38 @@
 	import '../app.css';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { optics } from '$lib/optics.js';
+	let canvas;
+	let rendering = false;
+	onMount(() => {
+		document.documentElement.classList.add('js');
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let stop, disposed = false;
+		async function mountLens() {
+			if (motion.matches) {
+				stop?.();
+				stop = null;
+				rendering = false;
+				return;
+			}
+			const { instrument } = await import('$lib/instrument.js');
+			if (!disposed && !motion.matches && !stop) {
+				stop = instrument(canvas, optics);
+				rendering = !!stop;
+			}
+		}
+		mountLens();
+		motion.addEventListener('change', mountLens);
+		const resize = () => { if (window.innerWidth >= 860) open = false; };
+		window.addEventListener('resize', resize);
+		return () => {
+			disposed = true;
+			stop?.();
+			motion.removeEventListener('change', mountLens);
+			window.removeEventListener('resize', resize);
+		};
+	});
 
 	const links = [
 		{ href: '/#about', label: 'About', match: null },
@@ -24,18 +56,31 @@
 		if (event.key === 'Escape') open = false;
 	}
 
-	function onResize() {
-		if (open && window.innerWidth >= 860) open = false;
-	}
 </script>
 
-<svelte:window on:keydown={onKeydown} on:resize={onResize} />
+<svelte:window on:keydown={onKeydown} />
 
+<div class="ground" class:rendering aria-hidden="true">
+	<svg class="etch" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" stroke="var(--quartz)" stroke-width=".65">
+		{#each Array(44) as _, i}
+			<path opacity={.17*Math.sin(Math.PI*i/44)} d="M-5 {635+9*i} C400 {990-i*2} 510 {550+11*i} 820 {725+6*i} S1240 {660-i*9} 1450 {235+i*10}"/>
+		{/each}
+	</svg>
+	<canvas bind:this={canvas}></canvas>
+	</div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="bar" class:open>
 	<div class="bar__inner">
-		<a class="bar__name" href="/">Alex Sheppert</a>
+		<a class="bar__name" href="/">
+			<svg width="36" height="36" viewBox="-20 -20 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+				<circle r="17"/>
+				{#each Array(6) as _, i}
+					<path transform="rotate({60*i})" d="M0 -17 L8 -1" />
+				{/each}
+				<circle r="2.4" fill="var(--accent)" stroke="none"/>
+			</svg>
+			Alex Sheppert</a>
 
 		<nav class="bar__links" aria-label="Primary">
 			{#each links as link}
@@ -86,6 +131,24 @@
 </footer>
 
 <style>
+	.ground {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		background: radial-gradient(ellipse at 75% 45%, var(--tint), transparent 65%);
+	}
+	:global(main), .foot { position: relative; }
+	canvas, .etch {position:absolute;inset:0;display:block;width:100%;height:100%}
+	canvas {opacity:0}
+	.rendering .etch {opacity:0;transition:opacity .8s}
+	.rendering canvas {opacity:1;transition:opacity .8s}
+	@media print { .ground {display:none} }
+	.bar__name { gap: 12px; }
+	.bar__name svg { transition: transform 800ms var(--ease); }
+	.bar__name:hover svg { transform: rotate(60deg); }
+
 	.skip {
 		position: absolute;
 		left: 12px;
@@ -104,9 +167,10 @@
 
 	.bar {
 		position: sticky;
+		backdrop-filter: blur(18px);
 		top: 0;
 		z-index: 100;
-		background: var(--paper);
+		background: #081115df;
 		border-bottom: 1px solid var(--rule);
 	}
 
@@ -132,15 +196,15 @@
 	.bar__links {
 		display: flex;
 		align-items: stretch;
-		gap: clamp(18px, 2.3vw, 34px);
+		gap: clamp(18px, 2.7vw, 48px);
 	}
 
 	.bar__links a {
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		color: var(--ink-2);
-		font-size: 0.93rem;
+		color: var(--ink);
+		font-size: 0.88rem;
 		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
@@ -161,7 +225,7 @@
 
 	.bar__links a:hover,
 	.bar__links a.active {
-		color: var(--ink);
+		color: var(--accent);
 	}
 
 	.bar__links a:hover::after,

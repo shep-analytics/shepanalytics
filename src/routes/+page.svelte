@@ -1,138 +1,94 @@
 <script>
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import { person, jsonLdScript } from '$lib/seo/person.js';
-	import { reveal, revealPrint } from '$lib/actions/reveal.js';
+	import { reveal } from '$lib/actions/reveal.js';
+	import { optics } from '$lib/optics.js';
 
-	// Every role belongs to a room: changing the role is what moves the wall. The
-	// two rooms alternate, so every change of role slides it.
 	const roles = [
-		{ text: 'Physician building AI for healthcare', room: 'clinic' },
-		{ text: 'Healthcare technology founder', room: 'stage' },
-		{ text: 'Clinical AI researcher', room: 'clinic' },
-		{ text: 'Physician-engineer', room: 'stage' }
+		'Physician building AI for healthcare',
+		'Healthcare technology founder',
+		'Clinical AI researcher',
+		'Physician-engineer'
 	];
-	const rooms = [
-		{ id: 'clinic', label: 'Clinic' },
-		{ id: 'stage', label: 'Stage' }
-	];
-
-	let roleIndex = 0;
-	// The role line follows roleIndex through swapPhrase. Only the shown phrase is
-	// ever painted; the underline is already travelling to the fitted one.
-	let shownIndex = 0;
-	let fittedIndex = 0;
-	let swapping = false;
-	// Counts role changes; each one restarts the dwell marker.
-	let turn = 0;
-
-	let held = false;
-	let hovering = false;
-	let focused = false;
-	let offscreen = false;
-	let hoverTimer;
-
-	let hero;
-	let phrases = [];
-	let phraseView;
-	let dwell;
-	let roleWidth;
-
+	const chapters = ['Focus', 'Thesis', 'Exposure', 'Writing'];
 	let stageView = 'wide';
-
-	$: room = roles[roleIndex].room;
-	$: resting = held || hovering || focused || offscreen;
-
-	function fitRole() {
-		const phrase = phrases[fittedIndex];
-		if (phrase) roleWidth = `${phrase.getBoundingClientRect().width}px`;
-	}
-
-	function showRole(index) {
-		if (index === roleIndex) return;
-		roleIndex = index;
-		turn += 1;
-		swapPhrase();
-	}
-
-	// Fade the phrase out, change the words once it has fully gone, fade back in. A
-	// swap always runs to its end; if the role moved on meanwhile, another follows.
-	async function swapPhrase() {
-		if (swapping) return;
-		swapping = true;
-		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		while (shownIndex !== roleIndex) {
-			fittedIndex = roleIndex;
-			fitRole();
-			if (still) {
-				shownIndex = fittedIndex;
-				break;
-			}
-			const exit = phraseView.animate(
-				{ opacity: [1, 0] },
-				{ duration: 100, easing: 'cubic-bezier(0.6, 0, 1, 1)', fill: 'forwards' }
-			);
-			await exit.finished;
-			shownIndex = fittedIndex;
-			await tick();
-			const enter = phraseView?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'cubic-bezier(0, 0, 0.4, 1)' });
-			exit.cancel();
-			await enter?.finished;
-		}
-		swapping = false;
-	}
-
-	// The dwell marker's own animation is the clock, so what the visitor sees
-	// under the role and when the role changes can never drift apart.
-	function nextRole() {
-		showRole((roleIndex + 1) % roles.length);
-	}
-
-	function openRoom(id) {
-		if (room !== id) showRole(roles.findIndex((role) => role.room === id));
-	}
-
-	// Clicking or tapping is a deliberate choice, so the tour holds there.
-	function chooseRoom(id) {
-		clearTimeout(hoverTimer);
-		openRoom(id);
-		held = true;
-	}
-
-	function enterRoom(event, id) {
-		if (event.pointerType !== 'mouse') return;
-		hovering = true;
-		clearTimeout(hoverTimer);
-		hoverTimer = setTimeout(() => openRoom(id), 100);
-	}
-
-	function leaveRooms() {
-		hovering = false;
-		clearTimeout(hoverTimer);
-	}
-
-	function focusRoom(event, id) {
-		if (!event.currentTarget.matches(':focus-visible')) return;
-		focused = true;
-		openRoom(id);
-	}
+	let role = 0, shown = 0, chapter = 0;
+	let paused = false;
+	let hero, phrase, select, toggle;
 
 	onMount(() => {
-		// Refits the role and its underline when the type itself changes size: webfont
-		// arrival, window resize.
-		const sizer = new ResizeObserver(fitRole);
-		phrases.forEach((phrase) => sizer.observe(phrase));
-
-		const watcher = new IntersectionObserver(([entry]) => (offscreen = !entry.isIntersecting));
+		optics.home = true;
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let clock, swap, inView = true, dead = false, context;
+		function schedule() {
+			clearTimeout(clock);
+			if (!paused && inView && !document.hidden)
+				clock = setTimeout(() => select((role + 1) % roles.length), 6000);
+		}
+		select = (i) => {
+			role = optics.role = i;
+			swap?.cancel();
+			if (motion.matches || shown === i) {
+				shown = i;
+			} else {
+				swap = phrase.animate([{opacity:1}, {opacity:0}], {duration:120, fill:'forwards'});
+				swap.onfinish = () => {
+					shown = role;
+					swap.cancel();
+					swap = phrase.animate([{opacity:0}, {opacity:1}], {duration:180});
+				};
+			}
+			schedule();
+		};
+		toggle = () => {
+			paused = !paused;
+			schedule();
+		};
+		const watcher = new IntersectionObserver(([entry]) => {
+			inView = entry.isIntersecting;
+			schedule();
+		});
 		watcher.observe(hero);
-
-		// The first dwell starts with the page, not with the script. If it ran out
-		// before this component was listening, take the turn it announced.
-		if (turn === 0 && dwell.getAnimations().some((a) => a.playState === 'finished')) nextRole();
-
+		document.addEventListener('visibilitychange', schedule);
+		const sections = [...hero.parentElement.querySelectorAll('section')];
+		function track() {
+			chapter = Math.max(0, sections.findLastIndex(s => s.getBoundingClientRect().top <= window.innerHeight * .45));
+		}
+		window.addEventListener('scroll', track, { passive: true });
+		track();
+		async function choreography() {
+			paused = motion.matches;
+			schedule();
+			context?.revert();
+			if (motion.matches) return;
+			const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+			if (dead || motion.matches) return;
+			gsap.registerPlugin(ScrollTrigger);
+			context = gsap.context(() => {
+				const scrub = (trigger, start, end) => ({trigger, start, end, scrub: .45});
+				gsap.to(optics, {depth: 1, ease: 'none', scrollTrigger: scrub(hero, 'top top', 'bottom 20%')});
+				gsap.from('.thesis', {y: 42, opacity: .82, scrollTrigger: scrub('.thesis', 'top 97%', 'top 55%')});
+				gsap.timeline({scrollTrigger: scrub('#recognition', 'top 92%', 'bottom 15%')})
+					.to(optics, {stage: 1, duration: 1}).to(optics, {stage: 0, duration: 1}, 4);
+				gsap.fromTo('.stage__print', {clipPath:'circle(16% at 50% 50%)'}, {
+					clipPath:'circle(72% at 50% 50%)', ease:'power1.out',
+					scrollTrigger: scrub('.stage__frame', 'top 95%', 'top 40%')
+				});
+				gsap.to(optics, {edge: 1, scrollTrigger: scrub('#blog', 'top 100%', 'top 35%')});
+			}, hero.parentElement);
+		}
+		choreography();
+		motion.addEventListener('change', choreography);
 		return () => {
-			clearTimeout(hoverTimer);
-			sizer.disconnect();
+			dead = true;
+			context?.revert();
+			Object.assign(optics, { home:false, depth:0, stage:0, edge:0, role:0 });
 			watcher.disconnect();
+			swap?.cancel();
+			clearTimeout(clock);
+			document.removeEventListener('visibilitychange', schedule);
+			window.removeEventListener('scroll', track);
+			motion.removeEventListener('change', choreography);
 		};
 	});
 </script>
@@ -150,125 +106,69 @@
 </svelte:head>
 
 <main id="main">
-	<!-- ======= Hero: Two Rooms ======= -->
-	<section id="hero" class="hero" bind:this={hero}>
-		<div class="hero__field">
-			<div class="hero__copy">
-				<h1 class="hero__title">
-					<span class="hero__name">Alex Sheppert<span class="sr-only">,</span></span>
-					<span class="hero__creds">DO, PhD, MBA</span>
-				</h1>
-
-				<p class="role-line">
-					<span class="sr-only"
-						>I'm a physician building AI for healthcare, a healthcare technology founder, a clinical AI researcher, and a physician-engineer.</span
-					>
-					<span class="role-row" aria-hidden="true">
-						<span class="role-prefix">I'm a</span>
-						<span class="role-value" style:width={roleWidth}>
-							<span class="role-view" bind:this={phraseView}>
-								{#each roles as role, i}
-									<span class="role-phrase" class:shown={i === shownIndex} bind:this={phrases[i]}>{role.text}</span>
-								{/each}
-							</span>
-							<span class="role-rule">
-								{#key turn}
-									<span
-										class="role-dwell"
-										class:first={turn === 0}
-										class:resting
-										bind:this={dwell}
-										on:animationend={nextRole}
-									></span>
-								{/key}
-							</span>
-						</span>
-					</span>
-				</p>
-
-				<div class="hero__actions">
-					<a href="/contact" class="btn btn--solid">Work with me</a>
-					<a href="/resume" class="hero__link">Resume</a>
-					<a href="/blog" class="hero__link">Writing</a>
-					<a href="/patients" class="hero__link hero__link--arrow">For current patients</a>
-				</div>
-
-				<div class="tour" role="group" aria-label="Photo tour">
-					{#each rooms as { id, label }, i}
-						{#if i}<span class="tour__dot" aria-hidden="true">·</span>{/if}
-						<button type="button" class="tour__room" aria-pressed={room === id} on:click={() => chooseRoom(id)}>
-							<span class="tour__no">0{i + 1}</span>
-							{label}
-						</button>
-					{/each}
-					<button
-						type="button"
-						class="tour__toggle"
-						aria-label={held ? 'Play photo tour' : 'Pause photo tour'}
-						on:click={() => (held = !held)}
-					>
-						<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-							{#if held}
-								<path d="M2.5 1v10l8-5z" />
-							{:else}
-								<path d="M2 1h2.5v10H2zM7.5 1H10v10H7.5z" />
-							{/if}
-						</svg>
-					</button>
-				</div>
+	<aside aria-hidden="true"><i></i> 0{chapter+1} / {chapters[chapter]}</aside>
+	<section id="hero" bind:this={hero}>
+		<div class="identity">
+			<h1>
+				<span class="name">Alex Sheppert<span class="sr-only">,</span></span>
+				<span class="degrees"><span class="sr-only">DO, PhD, MBA</span><span aria-hidden="true">DO · PhD · MBA</span></span>
+			</h1>
+			<p class="role">
+				<span class="sr-only">I'm a physician building AI for healthcare, a healthcare technology founder, a clinical AI researcher, and a physician-engineer.</span>
+				<span aria-hidden="true">I'm a <span bind:this={phrase}>{roles[shown]}</span></span>
+			</p>
+			<div class="actions">
+				{#each [['/contact','Work with me'],['/resume','Resume'],['/blog','Writing'],['/patients','For current patients']] as [path, label], i}
+					<a href={path}>
+						{#if i === 3}
+							<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4H3v6a5 5 0 0010 0V4h-3M8 15v1a5.5 5.5 0 0011 0v-4"/><circle cx="19" cy="9.5" r="2.5"/></svg>
+						{/if}
+						{label}
+						<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3h10v10"/></svg>
+					</a>
+				{/each}
 			</div>
 		</div>
 
-		<div
-			class="rooms"
-			class:stage-open={room === 'stage'}
-			role="group"
-			aria-label="Two photographs of Alex Sheppert"
-			on:pointerleave={leaveRooms}
-		>
-			<button
-				type="button"
-				class="room room--clinic"
-				aria-pressed={room === 'clinic'}
-				on:click={() => chooseRoom('clinic')}
-				on:pointerenter={(event) => enterRoom(event, 'clinic')}
-				on:focus={(event) => focusRoom(event, 'clinic')}
-				on:blur={() => (focused = false)}
-			>
-				<span class="room__print">
-					<img
-						src="/assets/img/headshot-clinical.jpg"
-						alt="Alex Sheppert in a white coat in a sunlit clinic corridor"
-						width="933"
-						height="1400"
-						fetchpriority="high"
-						decoding="sync"
-						draggable="false"
-					/>
-				</span>
-			</button>
-			<button
-				type="button"
-				class="room room--stage"
-				aria-pressed={room === 'stage'}
-				on:click={() => chooseRoom('stage')}
-				on:pointerenter={(event) => enterRoom(event, 'stage')}
-				on:focus={(event) => focusRoom(event, 'stage')}
-				on:blur={() => (focused = false)}
-			>
-				<img
-					src="/assets/img/klas-hlth-2026-close.jpg"
-					alt="Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
-					width="1600"
-					height="1200"
-					fetchpriority="high"
-					decoding="sync"
-					draggable="false"
-				/>
+		<div class="plate">
+			<div class="portrait">
+				<img src="/assets/img/headshot-clinical.jpg" alt="Alex Sheppert in a white coat in a sunlit clinic corridor" width="933" height="1400" fetchpriority="high" decoding="sync" />
+			</div>
+			<svg class="scale" viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+				<circle r="296" opacity=".3"/>
+				<circle r="264" opacity=".75"/>
+				<circle r="254" opacity=".5"/>
+				{#each [0,90,180,270] as angle}
+					<g transform="rotate({angle})">
+						<path d="M-290 -274h32m-16 -16v32M-313 0h55" stroke="var(--accent)"/>
+						<path d="M-274 -255v510" stroke-dasharray="2 6" opacity=".32"/>
+					</g>
+				{/each}
+				<g class="dial" style:--rotation={role*90+'deg'}>
+					{#each Array(240) as _, i}
+						<path transform="rotate({i * 1.5})" d="M0 -285v{i%10 === 0 ? 15 : i%5 === 0 ? 10 : 5}" opacity={i%5 === 0 ? .95 : .55}/>
+					{/each}
+					<path d="M-296 0A296 296 0 0 1 -148 -256.34" stroke="var(--accent)" stroke-width="1.6"/>
+					<circle cx="-148" cy="-256.34" r="4" fill="var(--accent)" stroke="none" class="light"/>
+				</g>
+			</svg>
+		</div>
+		<div class="controls" role="group" aria-label="Focal plane">
+			{#each roles as title, i}
+				<button {title} aria-label={title} aria-pressed={role === i} on:click={() => select(i)}>
+					<span>0{i+1}</span>
+				</button>
+			{/each}
+			<button class="pause" aria-label={paused ? 'Play roles' : 'Pause roles'} on:click={() => toggle()}>
+				<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+					<path d={paused ? 'M2 1v10l8-5z' : 'M2 1h2.5v10H2zM7.5 1H10v10H7.5z'}/>
+				</svg>
 			</button>
 		</div>
+		<a class="down" href="#about" aria-label="About">
+			<svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1v23M3 17l7 7 7-7"/></svg>
+		</a>
 	</section>
-
 	<!-- ======= About: typographic spread ======= -->
 	<section id="about" class="about wrap">
 		<header class="section-head">
@@ -317,7 +217,7 @@
 
 				<div class="recognition__grid">
 				<figure class="stage">
-					<div class="stage__frame rv-print" use:revealPrint>
+					<div class="stage__frame">
 						<div class="stage__print" class:is-close={stageView === 'close'}>
 							<img
 								src="/assets/img/klas-hlth-2026-wide.jpg"
@@ -456,982 +356,248 @@
 </main>
 
 <style>
-	/* ---------- Hero ---------- */
-
-	/* Three clocks drive the whole stage, and every width, crop and offset below
-	   is derived from them:
-	   --open    0 = Clinic open, 1 = Stage open (where the wall stands)
-	   --draw    the two lines being drawn down the page
-	   --unfold  the lines opening out into photographs
-	   The resting values are the finished picture, so nothing waits on scripting. */
-	@property --open {
-		syntax: '<number>';
-		inherits: true;
-		initial-value: 0;
-	}
-
-	@property --draw {
-		syntax: '<number>';
-		inherits: true;
-		initial-value: 1;
-	}
-
-	@property --unfold {
-		syntax: '<number>';
-		inherits: true;
-		initial-value: 1;
-	}
-
-	.hero {
-		--wall-ease: cubic-bezier(0.65, 0, 0.15, 1);
-		display: grid;
-		grid-template-columns: 42fr 58fr;
-		height: calc(100svh - var(--nav-h));
-		min-height: 620px;
-		max-height: 860px;
-	}
-
-	/* Past the page's maximum measure the margin grows with the window; hold the
-	   copy at its 1440 width so the name never shrinks on a larger screen. */
-	@media (min-width: 1440px) {
-		.hero {
-			grid-template-columns: calc(var(--edge) + 482px) minmax(0, 1fr);
-		}
-	}
-
-	.hero__field {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		min-width: 0;
-	}
-
-	.hero__copy {
-		container-type: inline-size;
-		padding: 0 clamp(20px, 2.4vw, 40px) 0 var(--edge);
-	}
-
-	.hero__title {
-		font-family: var(--display);
-		font-size: min(6.4rem, 17.2cqw);
-		font-weight: 400;
-		letter-spacing: -0.02em;
-		line-height: 1;
-		white-space: nowrap;
-	}
-
-	.hero__name,
-	.hero__creds {
-		display: block;
-	}
-
-	.hero__creds {
-		margin-top: 0.62em;
-		color: var(--ink-2);
-		font-family: var(--body);
-		font-size: clamp(1.1rem, 5cqw, 1.7rem);
-		letter-spacing: -0.01em;
-	}
-
-	/* ----- Role line ----- */
-
-	.role-line {
-		margin: clamp(22px, 3.4vh, 34px) 0 0;
-		color: var(--ink);
-		font-size: min(1.45rem, 4.5cqw);
-		font-weight: 500;
-		white-space: nowrap;
-	}
-
-	.role-row {
-		display: inline-flex;
-		align-items: center;
-		height: 1.45em;
-		line-height: 1.45em;
-	}
-
-	.role-prefix {
-		color: var(--ink-2);
-		margin-right: 0.28em;
-	}
-
-	/* As wide as the current phrase, and so is the underline. It glides across the
-	   whole swap, halfway there when the line is empty. */
-	.role-value {
+	#hero {
 		position: relative;
-		flex: none;
-		transition: width 260ms cubic-bezier(0.5, 0, 0.5, 1);
-	}
-
-	/* All phrases share one cell and one baseline, and only one is ever
-	   visible; swapPhrase fades this cell. Nothing here clips the text. */
-	.role-view {
 		display: grid;
-		justify-items: start;
-		width: 0;
-		height: 1.45em;
-	}
-
-	.role-phrase {
-		grid-area: 1 / 1;
-		visibility: hidden;
-	}
-
-	.role-phrase.shown {
-		visibility: visible;
-	}
-
-	.role-rule {
-		position: absolute;
-		bottom: -4px;
-		left: 0;
-		width: 100%;
-		height: 2px;
-		overflow: hidden;
-		background: var(--accent);
-		transform-origin: 0 50%;
-		animation: rule-draw 600ms var(--wall-ease) 1100ms backwards;
-	}
-
-	@keyframes rule-draw {
-		from {
-			transform: scaleX(0);
-		}
-	}
-
-	/* The dwell marker: the underline is always one unbroken cobalt line, and a
-	   deeper cobalt fills it while a role is up. Full is what turns the role. */
-	.role-dwell {
-		position: absolute;
-		inset: 0;
-		background: #0b2a7a;
-		transform-origin: 0 50%;
-		animation: role-dwell 3400ms linear both;
-	}
-
-	/* The rooms finish unfolding at 1.6s; the wall first slides at 3.2s. */
-	.role-dwell.first {
-		animation-duration: 1500ms;
-		animation-delay: 1700ms;
-	}
-
-	.role-dwell.resting {
-		animation-play-state: paused;
-	}
-
-	@keyframes role-dwell {
-		from {
-			transform: scaleX(0);
-		}
-		to {
-			transform: none;
-		}
-	}
-
-	/* ----- Actions ----- */
-
-	/* One solid button; everything else is a plain underlined link. */
-	.hero__actions {
-		display: flex;
-		flex-wrap: wrap;
+		grid-template-columns: 54% 46%;
 		align-items: center;
-		gap: 10px 28px;
-		margin-top: clamp(30px, 4.8vh, 46px);
+		padding: 5vh var(--edge) 10vh;
+		min-height: max(650px, calc(100svh - var(--nav-h)));
 	}
-
-	.hero__actions .btn {
-		min-height: 48px;
-		padding-inline: 28px;
-	}
-
-	.hero__link {
-		display: inline-block;
-		line-height: 44px;
-		color: var(--ink);
-		font-size: 0.95rem;
-		font-weight: 500;
-		text-decoration-color: rgba(18, 21, 25, 0.3);
-		text-underline-offset: 0.42em;
-		white-space: nowrap;
-	}
-
-	.hero__link:hover,
-	.hero__link:focus-visible {
-		text-decoration-color: var(--accent);
-		text-decoration-thickness: 1px;
-	}
-
-	.hero__link--arrow::after {
-		content: '\2192';
-		/* inline-block keeps the link's underline off the arrow */
-		display: inline-block;
-		margin-left: 0.45em;
-		transition: transform 260ms var(--ease);
-	}
-
-	.hero__link--arrow:hover::after {
-		transform: translateX(4px);
-	}
-
-	/* Too narrow for one row: patients get their own line below. */
-	@container (max-width: 560px) {
-		.hero__link--arrow {
-			margin-right: 30%;
-		}
-	}
-
-	/* ----- Room indicator ----- */
-
-	.tour {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin-top: clamp(20px, 4vh, 44px);
-		color: var(--ink-2);
-		font-size: 0.9rem;
-	}
-
-	.tour button {
-		position: relative;
-		white-space: nowrap;
-		min-height: 44px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		font-weight: 500;
-		cursor: pointer;
-		transition: color 240ms ease;
-	}
-
-	.tour__no {
-		margin-right: 0.25em;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.tour button:hover,
-	.tour__room[aria-pressed='true'] {
-		color: var(--ink);
-	}
-
-	.tour__room::after {
+	#hero::before {
 		content: '';
 		position: absolute;
-		inset: auto 0 8px;
-		height: 2px;
-		background: var(--accent);
-		transform: scaleX(0);
-		transform-origin: 100% 50%;
-		transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.tour__room[aria-pressed='true']::after {
-		transform: scaleX(1);
-		transform-origin: 0 50%;
-	}
-
-	.tour .tour__toggle {
-		display: inline-grid;
-		place-items: center;
-		width: 44px;
-		margin-left: 2px;
-	}
-
-	.tour__toggle svg {
-		fill: currentColor;
-	}
-
-	/* ----- The two rooms ----- */
-
-	.rooms {
-		--gap: 10px;
-		--line: 10px;
-		--open: 0;
-		position: relative;
-		container: rooms / size;
-		min-width: 0;
-		overflow: hidden;
-		transition: --open 950ms var(--wall-ease);
-		animation:
-			lines-draw 380ms cubic-bezier(0.33, 0, 0.2, 1) backwards,
-			lines-unfold 1220ms var(--wall-ease) 380ms backwards;
-	}
-
-	.rooms.stage-open {
-		--open: 1;
-	}
-
-	@keyframes lines-draw {
-		from {
-			--draw: 0;
-		}
-		to {
-			--draw: 1;
-		}
-	}
-
-	@keyframes lines-unfold {
-		from {
-			--unfold: 0;
-		}
-		to {
-			--unfold: 1;
-		}
-	}
-
-	.room {
-		--span: calc(100cqw - var(--gap));
-		/* A room at its widest. Photographs are sized from this, not from the
-		   moving width, so the wall glides across them without squeezing them. */
-		--wide: calc(var(--span) * 0.72);
-		/* The open clinic stops short of that: the cut falls on the grey window at
-		   the photograph's left, which would otherwise sit against the white page. */
-		--narrow: calc(var(--span) * 0.36);
-		--undrawn: calc(100% * (1 - var(--draw)));
-		--folded: calc((100% - var(--line)) * (1 - var(--unfold)));
-		position: absolute;
-		inset-block: 0;
-		width: var(--room);
-		padding: 0;
-		overflow: hidden;
-		border: 0;
-		border-radius: 0;
-		cursor: pointer;
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	.room__print,
-	.room--stage img {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: var(--w);
-		max-width: none;
-		height: var(--h);
-		user-select: none;
-	}
-
-	.room img {
-		object-fit: cover;
-	}
-
-	/* The rooms open outward from the wall between them: the first line is the
-	   right-hand edge of the clinic, the second the left-hand edge of the stage.
-	   The flat colours are the photographs' own, there until the files arrive. */
-	.room--clinic {
-		--room: calc(var(--span) * (0.64 - 0.36 * var(--open)));
-		left: 0;
-		background: #d4ae82;
-		clip-path: inset(0 0 var(--undrawn) var(--folded));
-	}
-
-	.room--stage {
-		--room: calc(var(--span) * (0.36 + 0.36 * var(--open)));
-		right: 0;
-		background: #a3263f;
-		clip-path: inset(0 var(--folded) var(--undrawn) 0);
-	}
-
-	/* 933 x 1400. Open, the print is held to the room's right-hand edge, but
-	   never cut past 0.19 across, where his sleeve begins; as the room narrows it
-	   slides to centre the face (0.52 across). While unfolding it pulls back from the eyes. */
-	.room__print {
-		--w: max(var(--wide), 100cqh * 933 / 1400);
-		--h: calc(var(--w) * 1400 / 933);
-		--x-min: calc(var(--room) - var(--w));
-		--x-face: calc(var(--room) / 2 - var(--w) * 0.52);
-		--x-open: max(var(--x-min), min(var(--x-face), var(--w) * -0.19));
-		--x-narrow: clamp(var(--x-min), var(--x-face), 0px);
-		--x: calc(var(--x-open) + (var(--x-narrow) - var(--x-open)) * var(--open));
-		transform-origin: 49% 17.5%;
-		transform: translate(
-				calc(var(--x) - var(--w) * 0.052 * (1 - var(--unfold))),
-				calc((100cqh - var(--h)) * 0.08)
-			)
-			scale(calc(1.18 - 0.18 * var(--unfold)));
-		isolation: isolate;
-	}
-
-	.room__print img {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	/* Takes the cool cast off the corridor behind Alex, keeping its brightness. The
-	   mask is drawn in the photo's own 933x1400 pixels, following his sleeve and
-	   stopping short of it; sitting on the print, it moves and scales with the photo. */
-	.room__print::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: #d8c4ac;
-		mix-blend-mode: color;
-		opacity: 0.6;
-		pointer-events: none;
-		--corridor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='933' height='1400' viewBox='0 0 933 1400'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-80-80H320V410L300 500 284 540 280 585 271 620 268 660 257 700 256 740 244 780 236 830 212 870 175 1040 150 1100H-80Z'/%3E%3C/svg%3E");
-		-webkit-mask: var(--corridor) 0 0 / 100% 100% no-repeat;
-		mask: var(--corridor) 0 0 / 100% 100% no-repeat;
-	}
-
-	/* 1600 x 1200, framed twice and glided between as the wall moves. Lengths are
-	   in photograph pixels: --u is the size of one on screen, --right the pixel on
-	   the room's right-hand edge, --top the one on its top edge.
-	   Narrow: Alex and the trophy, between the badge (ends 607) and the man
-	   beside him (starts 905). Open: the whole badge (starts 188) and Alex.
-	   It unfolds from the magenta backdrop at 1135. */
-	.room--stage img {
-		--right-open: 918;
-		--span-open: 765;
-		--tight: 270;
-		--u-narrow: clamp(var(--narrow) / 298, 100cqh / 600, var(--narrow) / var(--tight));
-		--u-open: max(100cqh / 1200, var(--wide) / 1600, min(var(--wide) / var(--span-open), 100cqh / 700));
-		--y-narrow: max(48cqh - 682 * var(--u-narrow), -485 * var(--u-narrow));
-		--y-open: max(47cqh - 640 * var(--u-open), -215 * var(--u-open), 100cqh - 1200 * var(--u-open));
-		--u: calc(var(--u-narrow) + (var(--u-open) - var(--u-narrow)) * var(--open));
-		--right: calc(905 + (var(--right-open) - 905) * var(--open));
-		--w: calc(1600 * var(--u));
-		--h: calc(1200 * var(--u));
-		--x: clamp(var(--room) - var(--w), var(--room) - var(--right) * var(--u), 0px);
-		--x-line: calc(var(--line) / 2 - 1135 * var(--u));
-		transform-origin: 70.94% 66%;
-		transform: translate(
-				calc(var(--x) * var(--unfold) + var(--x-line) * (1 - var(--unfold))),
-				min(0px, var(--y-narrow) + (var(--y-open) - var(--y-narrow)) * var(--open))
-			)
-			scale(calc(1.3 - 0.3 * var(--unfold)));
-	}
-
-	/* Wide enough for the badge and both people: frame the pair whole. */
-	@container rooms (min-aspect-ratio: 3 / 2) {
-		.room--stage img {
-			--right-open: 1140;
-			--span-open: 970;
-		}
-	}
-
-	.room:focus-visible {
-		outline: none;
-	}
-
-	.room:focus-visible::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border: 3px solid var(--accent);
-		box-shadow: inset 0 0 0 2px var(--paper);
-	}
-
-	/* ----- Stacked: the rooms become a strip above the copy ----- */
-
-	@media (max-width: 1099px) {
-		.hero {
-			display: flex;
-			flex-direction: column;
-			height: auto;
-			min-height: 0;
-			max-height: none;
-		}
-
-		.rooms {
-			--gap: 6px;
-			--line: 6px;
-			order: -1;
-			flex: none;
-			height: clamp(340px, min(46vw, 48svh), 480px);
-		}
-
-		.room {
-			--wide: calc(var(--span) * 0.68);
-			--narrow: calc(var(--span) * 0.32);
-		}
-
-		.room--clinic {
-			--room: calc(var(--span) * (0.68 - 0.36 * var(--open)));
-		}
-
-		.room--stage {
-			--room: calc(var(--span) * (0.32 + 0.36 * var(--open)));
-		}
-
-		.room--stage img {
-			--tight: 222;
-		}
-
-		.hero__copy {
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
-			padding-inline: var(--edge);
-		}
-
-		.hero__field {
-			padding-bottom: clamp(24px, 6vw, 44px);
-		}
-
-		.tour {
-			order: -1;
-			margin-top: 4px;
-		}
-
-		.tour .tour__toggle {
-			margin: 0 -16px 0 auto;
-		}
-
-		.hero__title {
-			margin-top: 12px;
-			font-size: min(5.6rem, 16.4cqw);
-		}
-
-		.hero__actions {
-			gap: 4px 24px;
-			margin-top: 28px;
-		}
-	}
-
-	/* No tour, no intro: the finished picture, and rooms that switch at once. */
-	@media (prefers-reduced-motion: reduce) {
-		.rooms,
-		.role-value,
-		.role-rule,
-		.role-dwell {
-			animation: none;
-			transition: none;
-		}
-
-		.tour .tour__toggle {
-			display: none;
-		}
-	}
-
-	/* ---------- Section headers (About, Recent Recognition, Writing) ---------- */
-
-	.section-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 12px 40px;
-		padding-bottom: clamp(16px, 1.8vw, 24px);
-	}
-
-	/* Editorial scale: the hero name stays the one display-size line. */
-	.section-title {
-		font-family: var(--display);
-		font-size: clamp(2.5rem, 4vw, 3.6rem);
-		font-weight: 400;
-		letter-spacing: -0.015em;
-		line-height: 1;
-	}
-
-	.section-head p {
-		max-width: 36ch;
-		margin: 0;
-	}
-
-	/* ---------- About ---------- */
-
-	.about {
-		padding-block: clamp(48px, 5.2vw, 80px);
-	}
-
-	.thesis {
-		margin: 0;
-		color: var(--ink);
-		font-family: var(--serif);
-		max-width: 34em;
-		padding-block: clamp(28px, 3.6vw, 56px) clamp(32px, 4vw, 60px);
-		font-size: clamp(1.4rem, 2.7vw, 2.4rem);
-		font-weight: 400;
-		letter-spacing: -0.012em;
-		line-height: 1.34;
-		text-wrap: pretty;
-	}
-
-	.thesis__fix {
-		white-space: nowrap;
-		padding-bottom: 0.08em;
-		background-image: linear-gradient(var(--ink), var(--ink));
-		background-repeat: no-repeat;
-		background-position: 0 100%;
-		background-size: 100% 1px;
-	}
-
-	:global(.js) .thesis .thesis__fix {
-		background-size: 0% 1px;
-		transition: background-size 1000ms var(--ease) 450ms;
-	}
-
-	:global(.js) .thesis:global(.in) .thesis__fix {
-		background-size: 100% 1px;
-	}
-
-	.about__grid {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: clamp(16px, 2vw, 32px);
-		row-gap: 32px;
-		align-items: start;
-	}
-
-	.about__body {
-		grid-column: 1 / span 6;
-	}
-
-	.about__index {
-		grid-column: 8 / -1;
-	}
-
-	@media (max-width: 859px) {
-		.about__body,
-		.about__index {
-			grid-column: 1 / -1;
-		}
-	}
-
-	/* ---------- Recognition ---------- */
-
-	.recognition__lead {
-		padding-block: clamp(8px, 1vw, 16px) clamp(32px, 3.4vw, 52px);
-	}
-
-	.recognition__grid {
-		display: grid;
-		grid-template-columns: 65fr 35fr;
-		column-gap: clamp(28px, 4.4vw, 72px);
-		align-items: start;
-		padding-top: clamp(24px, 2.6vw, 40px);
-	}
-
-	.stage {
-		margin: 0;
-		min-width: 0;
-	}
-
-	.stage__frame {
-		position: relative;
-		aspect-ratio: 16 / 9;
-		overflow: hidden;
-	}
-
-	.stage__print,
-	.stage__print img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-	}
-
-	/* Sits low in the print: trims the black ceiling, keeps the stage floor. */
-	.stage__print img {
-		object-fit: cover;
-		object-position: 50% 60%;
-	}
-
-	/* The wide print stays solid underneath, so the dissolve never dips. */
-	.stage__close {
-		opacity: 0;
-		transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.is-close .stage__close {
-		opacity: 1;
-	}
-
-	.stage__bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 4px 24px;
-		margin-top: 8px;
-	}
-
-	.stage__switch {
-		display: inline-flex;
-		gap: 26px;
-	}
-
-	.stage__switch button {
-		position: relative;
-		min-height: 44px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--ink-2);
-		font-family: var(--serif);
-		font-size: 1rem;
-		font-style: italic;
-		white-space: nowrap;
-		cursor: pointer;
-		transition: color 240ms ease;
-	}
-
-	/* Leaves to the right, arrives from the left. */
-	.stage__switch button::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 7px;
-		height: 2px;
-		background: var(--accent);
-		transform: scaleX(0);
-		transform-origin: 100% 50%;
-		transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.stage__switch button:hover,
-	.stage__switch button[aria-pressed='true'] {
-		color: var(--ink);
-	}
-
-	.stage__switch button[aria-pressed='true']::after {
-		transform: scaleX(1);
-		transform-origin: 0 50%;
-	}
-
-	.stage__switch button:focus-visible {
-		outline-color: var(--ink);
-	}
-
-	.stage__caption {
-		margin: 0;
-		color: var(--ink-2);
-		font-size: 0.88rem;
-	}
-
-	.recognition__title {
-		font-family: var(--serif);
-		font-size: clamp(1.75rem, 2.5vw, 2.25rem);
-		font-weight: 400;
-		font-variant-numeric: lining-nums;
-		letter-spacing: -0.015em;
-		line-height: 1.2;
-		/* Trim the half-leading so the cap line meets the top of the photo. */
-		margin-top: -0.1em;
-	}
-
-	.recognition__rule {
-		display: block;
-		width: 64px;
+		inset: -1px 0 auto;
 		height: 1px;
-		margin: clamp(22px, 2.6vw, 34px) 0;
-		background: var(--rule-strong);
-		transform-origin: 0 50%;
+		background: var(--accent);
+		animation: sweep 1.8s var(--ease) both;
 	}
-
-	.recognition__links {
+	@keyframes sweep {
+		0% {transform:scaleX(0)}
+		100% {transform:scaleX(1); opacity:0}
+	}
+	aside, .degrees, .controls, .essay__meta, .honor__kicker, .stage__caption {
+		font: 400 12px/1.5 var(--mono);
+		letter-spacing: .08em;
+	}
+	aside {
+		position: fixed;
+		z-index: 2;
+		right: 1.9vw;
+		top: 50%;
+		transform: translateY(-50%);
+		writing-mode: vertical-rl;
+		text-transform: uppercase;
+		letter-spacing: .19em;
+		font-size: 11px;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 28px;
-		margin-top: 26px;
+		align-items: center;
+		gap: 16px;
 	}
-
-	.honors {
-		padding-block: clamp(32px, 3.4vw, 52px) clamp(40px, 4vw, 60px);
+	aside i, .degrees::before {
+		content: '';
+		width: 42px;
+		height: 1px;
+		background: var(--accent);
 	}
-
-	/* An open ledger: source, honor, link, one row each, divided only by
-	   fine horizontal rules. */
-	.honor-list {
-		border-top: 1px solid var(--rule);
+	aside i {width:1px; height:34px}
+	h1 {display:flex;flex-direction:column-reverse}
+	.degrees {
+		display:flex;
+		align-items:center;
+		gap:.7em;
+		color:var(--accent);
+		font-size:clamp(14px,1.18vw,20px);
+		letter-spacing:.1em;
+		margin-bottom:1.25em;
 	}
-
-	.honor {
-		display: grid;
-		grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
-		column-gap: clamp(16px, 2vw, 32px);
-		align-items: baseline;
-		padding-block: clamp(20px, 2vw, 26px);
-		border-bottom: 1px solid var(--rule);
+	.degrees::before {margin-right:6px; animation: draw 1.15s var(--ease);transform-origin:left}
+	@keyframes draw {from {transform:scaleX(0)}}
+	.name {
+		font:400 min(10.15vw,170px)/1.02 var(--display);
+		letter-spacing:-.046em;
+		margin-left:-.025em;
+		white-space:nowrap;
 	}
-
-	.honor__kicker {
-		margin: 0;
-		color: var(--ink-2);
-		font-size: 0.88rem;
-		font-weight: 600;
-		line-height: 1.4;
+	.role {
+		white-space:nowrap;
+		font-size:min(1.82vw,30px);
+		letter-spacing:-.032em;
+		color:var(--ink-2);
+		margin:1.12em 0 1.9em;
+		line-height:1.4;
 	}
-
-	.honor__title {
-		font-family: var(--serif);
-		font-size: clamp(1.14rem, 1.5vw, 1.36rem);
-		font-weight: 400;
-		font-variant-numeric: lining-nums;
-		letter-spacing: -0.008em;
-		line-height: 1.32;
-		text-wrap: pretty;
+	.role span span {color:var(--ink)}
+	.actions {
+		display:grid;
+		grid-template-columns:repeat(3,max-content);
+		align-items:center;
+		gap:24px min(2.5vw,40px);
 	}
-
-	.honor__main p {
-		margin: 6px 0 0;
-		font-size: 0.98rem;
+	.actions a {
+		display:flex;
+		align-items:center;
+		gap:10px;
+		font-size:clamp(14px,1.08vw,18px);
+		font-weight:500;
+		text-decoration:none;
+		padding-block:10px;
+		transition:color .25s, background .25s;
 	}
-
-	.honor > .tlink {
-		justify-self: end;
-		font-size: 0.95rem;
-		white-space: nowrap;
+	.actions svg, .down svg {stroke:currentColor;stroke-width:1.45;fill:none;transition:transform .4s var(--ease)}
+	.actions a:hover {color:var(--accent)}
+	.actions a:hover svg:last-child {transform:translate(2px,-2px)}
+	.actions a:first-child {
+		color:var(--paper);
+		background:var(--ink);
+		padding:0 1.55em;
+		height:3.55em;
+		border-radius:99px;
+		gap:1.25em;
 	}
-
-	.honors__more {
-		margin-top: 28px;
+	.actions a:first-child:hover { background:var(--accent) }
+	.actions a:last-child {grid-column:1/-1;justify-self:start;color:var(--ink-2);font-size:14px}
+	.actions a:last-child:hover {color:var(--ink)}
+	.actions a:last-child svg:last-child {width:12px}
+	.plate {
+		position:relative;
+		width:98%;
+		aspect-ratio:1;
+		margin:auto;
+		color:var(--quartz);
 	}
-
-	/* ---------- Writing ---------- */
-
-	.writing {
-		padding-block: clamp(24px, 2.6vw, 40px) clamp(52px, 5.6vw, 84px);
+	.scale, .portrait {position:absolute;inset:0;width:100%;overflow:visible}
+	.dial {transform-box:view-box;transform-origin:center;transform:rotate(var(--rotation)); transition:transform 1.8s var(--ease)}
+	.light {filter:drop-shadow(0 0 5px var(--accent))}
+	.portrait {
+		inset:7.75%;
+		width:auto;
+		overflow:hidden;
+		border-radius:50%;
+		background:var(--tint);
+		animation: openPlate 1.35s var(--ease);
 	}
-
-	.writing__grid {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: clamp(16px, 2vw, 32px);
+	@keyframes openPlate {from {clip-path:circle(0%)} to {clip-path:circle(50%)}}
+	.portrait img {
+		position:absolute;
+		width:129%;
+		max-width:none;
+		left:-18%;
+		top:-4%;
+		filter:saturate(.8);
 	}
-
-	.essay {
-		display: block;
-		color: inherit;
-		text-decoration: none;
+	.portrait::after {
+		content:'';
+		position:absolute;
+		inset:0;
+		background:radial-gradient(circle,transparent 38%, #0f1d2230 65%, #081115cd 99%),
+			linear-gradient(90deg,#0f1d2266,transparent 38%,transparent 66%,#0f1d2244);
+		box-shadow:inset 0 0 36px #081115a6;
+		border-radius:50%;
 	}
-
-	.essay:hover {
-		color: inherit;
+	button {cursor:pointer; font:inherit; color:inherit; border:none; background:none; padding:0}
+	.controls {
+		position:absolute;
+		left:var(--edge);
+		bottom:6svh;
+		display:flex;
+		align-items:center;
+		gap:clamp(14px,1.5vw,26px);
 	}
-
-	.essay h3 {
-		font-family: var(--serif);
-		font-size: clamp(1.25rem, 1.7vw, 1.55rem);
-		font-weight: 400;
-		letter-spacing: -0.01em;
-		line-height: 1.28;
+	.controls button:not(.pause) {
+		position:relative;
+		text-align:left;
+		width:clamp(50px,4.9vw,82px);
+		height:54px;
+		padding-top:22px;
 	}
-
-	.essay:hover h3,
-	.essay:focus-visible h3 {
-		text-decoration: underline;
-		text-decoration-color: var(--accent);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.16em;
+	.controls button:not(.pause)::before {
+		content:'';
+		position:absolute;
+		inset:10px 0 auto;
+		height:8px;
+		background:repeating-linear-gradient(90deg,var(--quartz) 0 1px,transparent 1px 10%);
+		opacity:.55;
 	}
-
-	.essay__meta {
-		display: flex;
-		gap: 0.9em;
-		margin: 0 0 14px;
-		color: var(--ink-2);
-		font-size: 0.88rem;
-		font-weight: 600;
+	.controls span::before {
+		content:'';
+		position:absolute;
+		top:4px;left:0;
+		width:1px;height:14px;
+		background:currentColor;
+		transition:transform .35s;
+		transform-origin:bottom;
 	}
-
-	.essay__meta span:first-child {
-		color: var(--ink);
+	.controls [aria-pressed=true] span::before {box-shadow:0 0 7px var(--accent); transform:scaleY(1.45)}
+	.controls button:hover,.controls [aria-pressed=true] {color:var(--accent)}
+	.pause {
+		width:38px;height:38px;border:1px solid var(--rule-strong);
+		border-radius:50%;display:grid;place-items:center;color:var(--ink)
 	}
-
-	.essay__dek {
-		margin: 12px 0 0;
-		max-width: 52ch;
+	.down {position:absolute;bottom:6.8svh;left:50%;transform:translateX(-50%);padding:6px;display:flex}
+	.down:hover svg {transform:translateY(5px)}
+	section:not(#hero) {padding-block:clamp(56px,7vw,118px)}
+	.section-head {display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+	.section-title, .thesis,.recognition__title,.essay h3 {font:400 clamp(44px,5.8vw,96px)/1.04 var(--display);letter-spacing:-.025em}
+	.thesis {color:var(--ink);font-size:clamp(38px,4.75vw,80px);line-height:1.12;margin: .95em 0 1.25em;max-width:33ch}
+	.thesis__fix {font-style:italic;color:var(--accent)}
+	.about__grid,.recognition__grid,.writing__grid {display:grid;grid-template-columns:1.3fr 1fr;gap:7vw}
+	.about__body {font-size:clamp(17px,1.45vw,22px)}
+	.recognition__grid {margin:54px 0 80px;align-items:center;gap:5vw}
+	.stage {margin:0}
+	.stage__print {position:relative}
+	.stage__close {position:absolute;inset:0;opacity:0;transition:opacity .65s}
+	.is-close .stage__close {opacity:1}
+	.stage__bar,.stage__switch,.recognition__links {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+	.stage__bar {margin-top:16px;justify-content:space-between}
+	.stage__switch {font-size:14px}
+	.stage__switch button {padding-block:8px;border-bottom:1px solid transparent}
+	.stage__switch [aria-pressed=true] {color:var(--ink);border-color:var(--stage)}
+	.stage__caption {letter-spacing:0}
+	.recognition__title {font-size:clamp(40px,4.35vw,74px);margin-bottom:30px}
+	.recognition__links,.honor a,.essay__go {font-size:14px}
+	.recognition a {text-decoration-color:var(--stage)}
+	.recognition .tlink {background-image:linear-gradient(var(--stage),var(--stage))}
+	.honor {display:grid;grid-template-columns:21% 1fr auto;gap:28px;padding:32px 0;border-top:1px solid var(--rule);align-items:baseline}
+	.honor__kicker {margin:0}
+	.honor__title {font-size:clamp(19px,1.65vw,27px);line-height:1.32;font-weight:500}
+	.honor__main p {margin-top:8px}
+	.honors__more,.writing__all {margin-top:42px}
+	.essay {display:block;text-decoration:none;color:var(--ink-2);padding:36px 0;border-bottom:1px solid var(--rule);overflow:hidden}
+	.essay::before {content:'';position:absolute;top:0;left:0;height:1px;width:100%;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:translateX(-100%)}
+	.essay:is(:hover,:focus-visible)::before {animation:pulse 1.4s var(--ease)}
+	@keyframes pulse {to {transform:translateX(100%)}}
+	.essay__meta {display:flex;justify-content:space-between;margin-bottom:24px}
+	.essay__meta span:first-child,.essay__go {color:var(--accent)}
+	.essay h3 {font-size:clamp(34px,3vw,54px);margin-bottom:.5em}
+	.essay--lead h3 {font-size:clamp(46px,5vw,84px)}
+	.essay__go::after {content:' ↗'}
+	@media(max-width:900px) {
+		aside {display:none}
+		.about__grid,.recognition__grid,.writing__grid,.honor {grid-template-columns:1fr}
+		.honor {gap:12px;justify-items:start}
+		.writing__grid {gap:0}
+		.actions {gap:14px}
 	}
-
-	.essay__go {
-		display: inline-flex;
-		gap: 0.45em;
-		margin-top: 16px;
-		color: var(--ink);
-		font-size: 0.95rem;
-		font-weight: 600;
-	}
-
-	.essay__go::after {
-		content: '\2197';
-		transition: transform 260ms var(--ease);
-	}
-
-	.essay:hover .essay__go::after,
-	.essay:focus-visible .essay__go::after {
-		transform: translateX(4px);
-	}
-
-	.essay--lead {
-		grid-column: 1 / span 7;
-		padding: clamp(26px, 3.2vw, 44px) clamp(16px, 2.6vw, 40px) clamp(30px, 3.6vw, 52px) 0;
-	}
-
-	.essay--lead h3 {
-		font-size: clamp(1.85rem, 3.3vw, 2.95rem);
-		letter-spacing: -0.02em;
-		line-height: 1.14;
-	}
-
-	.essay--lead .essay__dek {
-		margin-top: 20px;
-		max-width: 44ch;
-		font-size: clamp(1.05rem, 1.3vw, 1.2rem);
-		line-height: 1.5;
-	}
-
-	.writing__side {
-		grid-column: 8 / -1;
-		border-left: 1px solid var(--rule);
-	}
-
-	.writing__side .essay {
-		padding: clamp(24px, 2.8vw, 36px) 0 clamp(24px, 2.8vw, 36px) clamp(18px, 2.4vw, 36px);
-	}
-
-	.writing__side .essay + .essay {
-		border-top: 1px solid var(--rule);
-	}
-
-	.writing__all {
-		margin: 0;
-		padding-top: 26px;
-		border-top: 1px solid var(--rule);
-	}
-
-	/* ---------- Tablet & mobile ---------- */
-
-	@media (max-width: 859px) {
-		.honor {
-			grid-template-columns: minmax(0, 1fr);
-			row-gap: 8px;
+	@media(max-width:760px) {
+		#hero {
+			display:flex;flex-direction:column;
+			padding:3svh var(--edge) 4svh;
+			gap:3svh;
+			min-height:calc(100svh - var(--nav-h));
+			justify-content:center;
 		}
-
-		.honor > .tlink {
-			justify-self: start;
-			margin-top: 4px;
-		}
-
-		.recognition__grid {
-			grid-template-columns: minmax(0, 1fr);
-			row-gap: 36px;
-		}
-
-		.essay--lead,
-		.writing__side {
-			grid-column: 1 / -1;
-		}
-
-		.essay--lead {
-			padding-right: 0;
-		}
-
-		.writing__side {
-			border-left: 0;
-			border-top: 1px solid var(--rule);
-		}
-
-		.writing__side .essay {
-			padding-left: 0;
-		}
-	}
-
-	@media (max-width: 639px) {
-		.stage__bar {
-			flex-direction: column;
-			align-items: flex-start;
-		}
+		.identity {text-align:center;order:2;width:100%}
+		.degrees {justify-content:center;font-size:13px;margin-bottom:12px}
+		.degrees::after {content:'';width:42px;height:1px;background:var(--accent);margin-left:6px}
+		.name {font-size:min(18.3vw,100px)}
+		.role {font-size:min(4.38vw,22px);margin:14px auto 22px;width:18.4em;text-align:left}
+		.plate {width:min(77vw,38svh)}
+		.actions {justify-content:center;column-gap:4vw;row-gap:9px}
+		.actions a {font-size:min(3.55vw,16px);gap:5px}
+		.actions a:first-child {padding:0 1.15em;gap:8px}
+		.actions a:last-child {justify-self:center}
+		.controls {position:static;order:3}
+		.down {display:none}
 	}
 </style>

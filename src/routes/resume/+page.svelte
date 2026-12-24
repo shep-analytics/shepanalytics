@@ -16,8 +16,10 @@
 	];
 
 	let current = '';
+	let printResume;
 
 	onMount(() => {
+		printResume = () => window.print();
 		if (typeof IntersectionObserver === 'undefined') return;
 		const io = new IntersectionObserver(
 			(entries) => {
@@ -53,7 +55,7 @@
 			<h1 class="page-title rv-rise" use:reveal>Resume</h1>
 			<p class="page-lede">Professional experience in medicine, technology, and research</p>
 			<div class="head-actions">
-				<button type="button" class="btn" on:click={() => window.print()}>Print</button>
+				<button type="button" class="btn" on:click={printResume}>Print</button>
 			</div>
 		</div>
 		<hr class="rule rule--ink rv-rule" use:reveal />
@@ -589,7 +591,7 @@
 
 	/* Dense reference text: links carry a muted hairline, ultramarine on hover. */
 	.chapter-body a:not(.tlink) {
-		text-decoration-color: rgba(18, 21, 25, 0.22);
+		text-decoration-color: var(--rule);
 	}
 
 	.chapter-body a:not(.tlink):hover {
@@ -599,7 +601,7 @@
 	/* Linked titles rest on a tinted underline: some citations have no link, and
 	   the difference has to show without hovering. */
 	.chapter-body a.cite-title {
-		text-decoration-color: rgba(20, 72, 200, 0.32);
+		text-decoration-color: var(--rule-strong);
 		text-underline-offset: 0.2em;
 	}
 

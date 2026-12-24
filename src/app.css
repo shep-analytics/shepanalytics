@@ -1,24 +1,28 @@
-/* Two Rooms — shared system for every route.
-   One pure white canvas, hairlines instead of cards, colour only from the photographs. */
+@font-face {
+	font-family: 'Plate fallback';
+	src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
+	size-adjust: 81%;
+}
 
 :root {
-	--paper: #ffffff;
-	/* A barely-there divider tone, for the rare surface that needs one. */
-	--tint: #f7f8fa;
-	--rule: rgba(18, 21, 25, 0.12);
-	--rule-strong: rgba(18, 21, 25, 0.82);
-	--ink: #121519;
-	--ink-2: #525860;
-	/* Clinical Cobalt is reserved for underlines: role line, active nav, links. */
-	--accent: #1448c8;
+	color-scheme: dark;
+	--paper: #081115;
+	--tint: #0F1D22;
+	--rule: rgba(143, 168, 184, 0.22);
+	--rule-strong: rgba(143, 168, 184, 0.55);
+	--ink: #F1F0E9;
+	--ink-2: #96AAB4;
+	--quartz: #8FA8B8;
+	--accent: #9FFFD9;
+	--stage: #D63B7A;
+	--display: 'Instrument Serif', 'Plate fallback', 'Times New Roman', serif;
+	--serif: var(--display);
+	--body: Inter, Arial, sans-serif;
+	--mono: 'JetBrains Mono', monospace;
 
-	--display: 'Libre Caslon Display', 'Big Caslon', 'Baskerville', Georgia, serif;
-	--serif: 'Libre Caslon Text', 'Baskerville', Georgia, serif;
-	--body: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
-
-	--nav-h: 56px;
-	--gutter: clamp(20px, 4.4vw, 64px);
-	--max: 1320px;
+	--nav-h: clamp(72px, 9svh, 94px);
+	--gutter: clamp(20px, 6.2vw, 110px);
+	--max: 1680px;
 	/* The one page edge: nav, hero copy and every section sit on this line. */
 	--edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
 	--ease: cubic-bezier(0.22, 0.7, 0.16, 1);
@@ -239,6 +243,7 @@ section[id],
 }
 
 .row-date {
+	font-family: var(--mono);
 	padding-top: 0.22em;
 	color: var(--ink-2);
 	font-size: 0.92rem;
@@ -548,7 +553,7 @@ section[id],
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background: #2b3238;
+	background: var(--accent);
 	transform: scaleY(0);
 	transform-origin: 50% 100%;
 	transition: transform 320ms var(--ease);
@@ -654,6 +659,7 @@ section[id],
 	}
 
 	.row-date {
+	font-family: var(--mono);
 		padding-top: 0;
 	}
 
@@ -689,6 +695,9 @@ section[id],
 	html,
 	body {
 		background: #fff;
+		--ink: black;
+		--ink-2: #333;
+		--paper: white;
 	}
 
 	.js .rv-rule,
