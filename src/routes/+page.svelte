@@ -189,7 +189,7 @@
 		</header>
 		<hr class="rule rule--ink rv-rule" use:reveal />
 
-		<p class="thesis" use:reveal>
+		<p class="thesis">
 			Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
 			<span class="thesis__fix">I'm working to fix that.</span>
 		</p>

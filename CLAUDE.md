@@ -58,7 +58,8 @@ static/                      # Icons, robots.txt, sitemap.xml, assets/img/ (phot
 - **`optics` is deliberately not reactive.** The home page and GSAP write to it; the renderer reads it every
   frame. `optics.copy` lists the elements the shader must stay dim behind, so new hero or section copy on
   the home page has to be added to that selector list.
-- **Reveals** only shift type by a few pixels. Never hide content while it waits for a scroll event.
+- **Reveals** shift type by a few pixels and draw hairlines in from zero width. Never hide content while it
+  waits for a scroll event.
 - **Page-specific CSS** lives in each route's scoped `<style>`; shared classes live in `app.css`.
 - **Adding a route** also means adding it to `static/sitemap.xml` and the `links` array in `+layout.svelte`.
 
