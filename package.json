@@ -9,8 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@threlte/core": "^7.0.0",
-    "@threlte/extras": "^7.0.0",
     "gsap": "^3.12.5",
     "three": "^0.160.0"
   },
