@@ -120,7 +120,6 @@ export function instrument(canvas, state, onlive) {
 	const scene = new T.Scene();
 	const camera = new T.PerspectiveCamera(45, 1, .1, 30);
 	camera.position.z = 5;
-	const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const mode = [0,1,2,3].map((i) => +(i === state.role));
 	const boxes = Array.from({length:MAX_COPY},() => new T.Vector4());
 	const uniforms = {
@@ -185,7 +184,7 @@ export function instrument(canvas, state, onlive) {
 		velocity.addScaledVector(force.subVectors(target,offset),80*dt).multiplyScalar(Math.exp(-12*dt));
 		offset.addScaledVector(velocity,dt);
 		const {role,depth,edge,stage,home,plate} = state;
-		const blend = motion.matches ? 1 : 1-Math.exp(-dt*3);
+		const blend = 1-Math.exp(-dt*3);
 		turn += (state.turn-turn)*blend;
 		// One rate for all four channels keeps their sum at 1.
 		for (let i = 0; i < 4; i++) mode[i] += ((i === role ? 1 : 0)-mode[i])*blend;

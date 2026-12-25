@@ -4,99 +4,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**shepanalytics** is a personal portfolio website for Alex Sheppert (DO, PhD, MBA) built with SvelteKit and Three.js. It features a medical/scientific theme with custom 3D neural network animations and an EKG-style stethoscope cursor.
+Personal website for Alex Sheppert (DO, PhD, MBA), live at www.alexsheppert.com. The current design is
+"Clinical Aperture": a dark, typographic site with one persistent WebGL lens behind every page. Read
+`DESIGN.md` before changing anything visual.
 
 ## Tech Stack
 
-- **Framework**: SvelteKit 2.4.3 with Svelte 4
-- **Build Tool**: Vite 5
-- **3D Graphics**: Three.js 0.160 via Threlte (Svelte wrapper)
-- **Animation**: GSAP 3.12
-- **Styling**: Bootstrap 5 (CDN) + custom CSS
-- **Deployment**: Vercel (static adapter)
+- **Framework**: SvelteKit 2.4.3 with Svelte 4, plain JavaScript
+- **Build**: Vite 5, `@sveltejs/adapter-static`, every route prerendered to `dist/`
+- **3D**: Three.js 0.160 used directly (raw shaders, no Svelte wrapper)
+- **Animation**: GSAP 3 + ScrollTrigger, home page only, loaded on demand
+- **Styling**: hand-written CSS; no CSS framework
+- **Fonts**: Archivo, IBM Plex Sans, IBM Plex Mono from Google Fonts (linked in `src/app.html`)
+- **Deployment**: Vercel; pushing `main` deploys the live site
 
 ## Common Commands
 
 ```bash
 npm install        # Install dependencies
 npm run dev        # Start dev server (localhost:5173)
-npm run build      # Build to /dist
+npm run build      # Build to dist/
 npm run preview    # Preview production build
 ```
+
+There are no tests or linters.
 
 ## Project Structure
 
 ```
 src/
-├── app.html                    # HTML shell (loads vendor CDN scripts)
-├── lib/components/             # Reusable Svelte components
-│   ├── NeuralNetwork.svelte    # Main 3D neural network visualization
-│   ├── LoadingScene.svelte     # Loading screen with 3D animation
-│   ├── StethoscopeCursor.svelte # Custom cursor with EKG trail
-│   ├── EKGTexture.ts           # Canvas texture generator for medical waveforms
-│   ├── Neuron.svelte           # Individual 3D neuron mesh
-│   ├── Axon.svelte             # Neural connection lines
-│   └── Pulse.svelte            # Animated pulse along curves
+├── app.html                 # HTML shell: icons, fonts, site-wide og/twitter tags
+├── app.css                  # Design tokens, base type, shared layout classes, scroll reveals, print
+├── lib/
+│   ├── instrument.js        # WebGL background: contour-field shader + two glass lenses
+│   ├── optics.js            # Mutable state shared between the home page and the renderer
+│   ├── actions/reveal.js    # `use:reveal`: adds `.in` when a node scrolls into view
+│   └── seo/person.js        # schema.org Person JSON-LD
 └── routes/
-    ├── +layout.svelte          # Root layout (loading screen, cursor)
-    ├── +layout.js              # Config: prerender=true, trailingSlash='never'
-    ├── +page.svelte            # Home page (main portfolio)
-    ├── inner-page/             # Additional content page template
-    └── portfolio-details/      # Portfolio item detail template
+    ├── +layout.svelte       # Nav, footer, persistent canvas and its SVG fallback
+    ├── +layout.js           # prerender = true, trailingSlash = 'never'
+    ├── +error.svelte
+    ├── +page.svelte         # Home: hero dial, about, recognition, writing
+    └── blog/ contact/ media/ patients/ resume/
 
-static/
-├── assets/
-│   ├── css/style.css           # Main stylesheet
-│   ├── js/main.js              # Vanilla JS utilities
-│   ├── img/                    # Images (headshot, portfolio, etc.)
-│   └── vendor/                 # Third-party libraries (AOS, Swiper, etc.)
-└── forms/contact.php           # Contact form handler
+static/                      # Icons, robots.txt, sitemap.xml, assets/img/ (photos)
 ```
 
 ## Architecture Notes
 
-### Static Site Generation
-All pages are pre-rendered at build time via `@sveltejs/adapter-static`. Output goes to `/dist` for Vercel deployment.
-
-### 3D Components (Threlte)
-The neural network visualization uses Threlte Canvas. Key components:
-- `NeuralNetwork.svelte` - Manages neurons, axons, and pulses
-- `EKGTexture.ts` - Generates animated EKG/pulse-ox waveform textures
-- Components properly dispose Three.js resources to prevent memory leaks
-
-### Loading Flow
-1. `+layout.svelte` shows `LoadingScene` on mount
-2. 3D animation plays with "Booting Synaptic Mesh" HUD
-3. After animation (or 6.5s watchdog), content fades in
-4. `StethoscopeCursor` tracks mouse with EKG trail effect
-
-### Accessibility
-- Respects `prefers-reduced-motion` to disable animations
-- AOS (Animate On Scroll) has fallback visibility
-- Mobile-optimized cursor with tap effects
-
-## Key Files to Know
-
-- `src/routes/+page.svelte` - Main portfolio content (hero, about, skills, resume, contact)
-- `src/lib/components/StethoscopeCursor.svelte` - Custom animated cursor
-- `static/assets/css/style.css` - Primary stylesheet
-- `static/assets/js/main.js` - Bootstrap/vendor initialization
-
-## Vendor Libraries (loaded via CDN in app.html)
-
-- AOS - Scroll animations
-- Glightbox - Image lightbox
-- Swiper - Carousels
-- Typed.js - Typewriter effect
-- Isotope - Portfolio filtering
-- Pure Counter - Number animations
-
-## Coding Conventions
-
-- Svelte components use TypeScript where beneficial (`<script lang="ts">`)
-- Three.js objects must be properly disposed in `onDestroy`
-- CSS uses Bootstrap utilities where possible, custom styles in style.css
-- Animation timing uses GSAP timelines for complex sequences
+- **Renderer lifecycle.** `+layout.svelte` lazy-imports `instrument.js` and keeps one canvas alive across
+  navigation. It never mounts under `prefers-reduced-motion`, and is torn down if that preference turns on.
+  Without WebGL2, the `.etch` SVG stays visible. Dispose every Three.js resource in the returned cleanup.
+- **`optics` is deliberately not reactive.** The home page and GSAP write to it; the renderer reads it every
+  frame. `optics.copy` lists the elements the shader must stay dim behind, so new hero or section copy on
+  the home page has to be added to that selector list.
+- **Reveals** shift type by a few pixels and draw hairlines in from zero width. Never hide content while it
+  waits for a scroll event.
+- **Page-specific CSS** lives in each route's scoped `<style>`; shared classes live in `app.css`.
+- **Adding a route** also means adding it to `static/sitemap.xml` and the `links` array in `+layout.svelte`.
 
 ## How to work here (the loop)
 

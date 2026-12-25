@@ -254,7 +254,6 @@
 		display: inline-block;
 		max-width: 100%;
 		color: var(--ink);
-		font-family: var(--body);
 		font-size: clamp(1.2rem, 3vw, 2.4rem);
 		font-weight: 600;
 		letter-spacing: -0.02em;
@@ -306,7 +305,6 @@
 
 	.follow-title {
 		color: var(--ink-2);
-		font-family: var(--body);
 		font-size: 0.88rem;
 		font-weight: 600;
 		letter-spacing: 0;

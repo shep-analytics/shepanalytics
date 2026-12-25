@@ -64,7 +64,7 @@
 				<p>For questions about your care, appointments, prescriptions, or medical concerns:</p>
 				<h3 class="call-title">Call The Vancouver Clinic</h3>
 				<a class="phone" href="tel:+13608822778">(360) 882-2778</a>
-				<p class="hours">Patient Service Center: Monday - Friday, 7am - 5:30pm<br />Nurse Advice Line: Available 24/7</p>
+				<p>Patient Service Center: Monday - Friday, 7am - 5:30pm<br />Nurse Advice Line: Available 24/7</p>
 			</div>
 		</div>
 	</section>
@@ -121,7 +121,6 @@
 		max-width: 38ch;
 		margin-bottom: clamp(28px, 3.4vw, 48px);
 		color: var(--ink);
-		font-family: var(--body);
 		font-size: clamp(1.15rem, 1.7vw, 1.45rem);
 		font-weight: 400;
 		letter-spacing: -0.01em;
@@ -168,10 +167,6 @@
 		font-variation-settings: var(--display-axes);
 		line-height: 1.05;
 		white-space: nowrap;
-	}
-
-	.hours {
-		color: var(--ink-2);
 	}
 
 	.portals {

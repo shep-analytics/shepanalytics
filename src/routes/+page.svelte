@@ -189,7 +189,7 @@
 		</header>
 		<hr class="rule rule--ink rv-rule" use:reveal />
 
-		<p class="thesis" use:reveal>
+		<p class="thesis">
 			Most AI in healthcare fails because it's built by people who don't understand clinical reality. Most healthcare innovation fails because it's designed by people who don't understand AI.
 			<span class="thesis__fix">I'm working to fix that.</span>
 		</p>
@@ -267,7 +267,6 @@
 
 				<div class="recognition__text">
 					<h3 class="recognition__title rv-rise" use:reveal>2026 KLAS Emerging Solutions Top 20</h3>
-					<span class="recognition__rule rv-rule" use:reveal></span>
 					<p>
 						<a href="https://maticinside.ai/">Matic Inside</a> was named to the 2026 KLAS Emerging Solutions Top 20 in the Improve Clinician Experience category. I accepted the award on the Insights Stage at HLTH USA in November 2026.
 					</p>
