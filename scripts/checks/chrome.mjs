@@ -16,13 +16,15 @@ function find() {
 }
 
 export async function launch() {
+	const binary = find();
 	const profile = mkdtempSync(join(tmpdir(), 'site-check-'));
-	const child = spawn(find(), [
+	const child = spawn(binary, [
 		'--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run',
 		'--disable-extensions', '--disable-background-networking', '--hide-scrollbars',
 		// Software WebGL renders the same everywhere, with or without a GPU.
 		'--disable-gpu', '--enable-unsafe-swiftshader',
-		// Nothing outside the build can slow or fail a run.
+		// Nothing outside the build can slow or fail a run. Google Fonts are blocked too, so layout is
+		// checked in the fallback fonts.
 		'--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
 		'about:blank'
 	], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
@@ -107,7 +109,11 @@ export async function launch() {
 			await send('Browser.close').catch(() => {});
 			await exited;
 			clearTimeout(stuck);
-			rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+			try {
+				rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+			} catch (e) {
+				console.warn(`could not remove ${profile}: ${e.message}`); // must not hide the results
+			}
 		}
 	};
 }

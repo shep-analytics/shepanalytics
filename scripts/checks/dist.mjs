@@ -46,7 +46,11 @@ function checkUrl(from, value, base) {
 		problems.push(`${from}: malformed URL "${value}"`);
 		return;
 	}
-	if (url.origin !== origin) return;
+	if (url.origin !== origin) {
+		const bare = (host) => host.replace(/^www\./, '');
+		if (bare(url.hostname) === bare(new URL(origin).hostname)) problems.push(`${from}: "${value}" should use ${origin}`);
+		return;
+	}
 	links++;
 	const file = resolve(url.pathname);
 	if (!file) {
@@ -98,7 +102,7 @@ for (const [route, { html, all, ids }] of pages) {
 	}
 
 	// Metadata
-	const title = only('<title>', [...html.matchAll(/<title>([^<]*)<\/title>/g)].map((m) => m[1].trim()));
+	const title = only('<title>', [...html.split('</head>')[0].matchAll(/<title>([^<]*)<\/title>/g)].map((m) => m[1].trim()));
 	const description = meta('description');
 	for (const [key, value] of Object.entries({ title, description })) {
 		if (!value) fail(`empty ${key}`);
@@ -111,7 +115,10 @@ for (const [route, { html, all, ids }] of pages) {
 	for (const key of ['og:title', 'og:description', 'og:image', 'twitter:title', 'twitter:description', 'twitter:image']) {
 		if (!meta(key)) fail(`empty ${key}`);
 	}
-	for (const { attrs } of all) if (/^(og|twitter):image$/.test(attrs.property ?? attrs.name)) checkUrl(route, attrs.content, base);
+	for (const { attrs } of all.filter((t) => /^(og|twitter):image$/.test(t.attrs.property ?? t.attrs.name))) {
+		if (!/^https:/.test(attrs.content)) fail(`share image "${attrs.content}" must be an absolute URL`);
+		checkUrl(route, attrs.content, base);
+	}
 	for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
 		try {
 			JSON.parse(json);

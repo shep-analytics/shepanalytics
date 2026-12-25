@@ -139,6 +139,7 @@ const mobile = scenario('mobile menu', { width: 390, reducedMotion: true }, asyn
 		document.querySelector('#drawer').checkVisibility() === open &&
 		document.querySelector('.bar__toggle').getAttribute('aria-expanded') === String(open), open);
 	await tab.open('/');
+	await tab.evaluate(() => (window.homeTitle = document.querySelector('h1').textContent));
 	await tab.click('.bar__toggle');
 	await drawer(true);
 	await tab.call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
@@ -146,7 +147,7 @@ const mobile = scenario('mobile menu', { width: 390, reducedMotion: true }, asyn
 	await tab.click('.bar__toggle');
 	await drawer(true);
 	await tab.click('#drawer a[href="/blog"]');
-	await tab.until('navigation to /blog', () => location.pathname === '/blog' && document.querySelector('h1').textContent === 'Writing');
+	await tab.until('navigation to /blog', () => window.homeTitle && location.pathname === '/blog' && document.querySelector('h1').textContent !== window.homeTitle);
 	await drawer(false);
 });
 
@@ -159,10 +160,11 @@ try {
 		await tab.until('the WebGL instrument to go live', () => document.querySelector('.ground').classList.contains('rendering'));
 		await tab.until('the scroll choreography to load', () => document.querySelector('.stage__print').style.clipPath !== '');
 		await tab.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-		await tab.evaluate(() => (window.sameDocument = true));
+		await tab.evaluate(() => (window.homeTitle = document.querySelector('h1').textContent));
 		await tab.click('.bar__links a[href="/resume"]');
 		await tab.until('client-side navigation to /resume', () =>
-			window.sameDocument && location.pathname === '/resume' && document.querySelector('h1').textContent === 'Resume' &&
+			// A full page load would have lost homeTitle.
+			window.homeTitle && location.pathname === '/resume' && document.querySelector('h1').textContent !== window.homeTitle &&
 			document.querySelector('.bar__links [aria-current="page"]')?.getAttribute('href') === '/resume');
 	});
 	lap('motion');

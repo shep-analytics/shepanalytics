@@ -1,15 +1,19 @@
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const DIST = 'dist';
 
-/** Site paths of every static page route, read from src/routes. */
+/** Site paths of every page: static routes in src/routes, plus whatever else was prerendered. */
 export function routes() {
-	return readdirSync('src/routes', { recursive: true })
-		.filter((f) => /(^|[\\/])\+page\.svelte$/.test(f))
+	const declared = readdirSync('src/routes', { recursive: true })
+		.filter((f) => /(^|[\\/])\+page(@[^\\/]*)?\.svelte$/.test(f))
 		.map((f) => '/' + f.split(/[\\/]/).slice(0, -1).filter((part) => !/^\(.*\)$/.test(part)).join('/'))
-		.filter((route) => !route.includes('['))
-		.sort();
+		.filter((route) => !route.includes('['));
+	const built = (existsSync(DIST) ? readdirSync(DIST, { recursive: true }) : [])
+		.map((f) => '/' + f.replaceAll('\\', '/'))
+		.filter((f) => f.endsWith('.html') && !f.startsWith('/assets/'))
+		.map((f) => f.replace(/\.html$/, '').replace(/^\/index$/, '/'));
+	return [...new Set([...declared, ...built])].sort();
 }
 
 const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;

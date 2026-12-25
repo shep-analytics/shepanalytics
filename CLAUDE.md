@@ -22,6 +22,7 @@ npm install        # Install dependencies
 npm run dev        # Start dev server (localhost:5173)
 npm run build      # Build to /dist
 npm run preview    # Preview production build
+npm test           # Source, build, dist and headless-Chrome checks (same as CI)
 ```
 
 ## Project Structure
