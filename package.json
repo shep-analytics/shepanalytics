@@ -9,8 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "gsap": "^3.12.5",
-    "three": "^0.160.0"
+    "gsap": "^3.12.5"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.0",

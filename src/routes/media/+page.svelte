@@ -77,7 +77,10 @@
 	<section class="press" aria-labelledby="press-photo">
 		<figure class="wrap press__grid">
 			<a class="press__img" href="/assets/img/klas-hlth-2026-wide.jpg" target="_blank" rel="noopener noreferrer">
-				<img src="/assets/img/klas-hlth-2026-wide.jpg" alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award" width="1600" height="1200" loading="lazy" decoding="async" />
+				<picture>
+					<source type="image/webp" srcset="/assets/img/klas-hlth-2026-wide-800.webp 800w, /assets/img/klas-hlth-2026-wide-1200.webp 1200w, /assets/img/klas-hlth-2026-wide-1600.webp 1600w" sizes="(max-width: 859px) 88vw, min(58vw, 980px)" />
+					<img src="/assets/img/klas-hlth-2026-wide.jpg" alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award" width="1600" height="1200" loading="lazy" decoding="async" />
+				</picture>
 			</a>
 			<figcaption class="press__cap rv-fade" use:reveal>
 				<h2 id="press-photo" class="chapter-title">Press Photo</h2>

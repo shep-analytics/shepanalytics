@@ -4,30 +4,27 @@
 	import { afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { optics } from '$lib/optics.js';
+	import { instrument } from '$lib/instrument.js';
 	let canvas;
 	let rendering = false;
 	onMount(() => {
 		document.documentElement.classList.add('js');
 		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		let stop, disposed = false;
-		async function mountLens() {
+		let stop;
+		function mountLens() {
 			if (motion.matches) {
 				stop?.();
 				stop = null;
 				rendering = false;
 				return;
 			}
-			const { instrument } = await import('$lib/instrument.js');
-			if (!disposed && !motion.matches && !stop) {
-				stop = instrument(canvas, optics, (live) => (rendering = live));
-			}
+			stop ??= instrument(canvas, optics, (live) => (rendering = live));
 		}
 		mountLens();
 		motion.addEventListener('change', mountLens);
 		const resize = () => { if (window.innerWidth >= 860) open = false; };
 		window.addEventListener('resize', resize);
 		return () => {
-			disposed = true;
 			stop?.();
 			motion.removeEventListener('change', mountLens);
 			window.removeEventListener('resize', resize);

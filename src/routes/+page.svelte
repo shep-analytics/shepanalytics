@@ -148,7 +148,10 @@
 
 		<div class="plate" bind:this={plate}>
 			<div class="portrait">
-				<img src="/assets/img/headshot-clinical.jpg" alt="Alex Sheppert in a white coat in a sunlit clinic corridor" width="933" height="1400" fetchpriority="high" decoding="sync" />
+				<picture>
+					<source type="image/webp" srcset="/assets/img/headshot-clinical-480.webp 480w, /assets/img/headshot-clinical-640.webp 640w, /assets/img/headshot-clinical-933.webp 933w" sizes="(max-width: 768px) min(75vw, 35vh), min(43vw, 720px)" />
+					<img src="/assets/img/headshot-clinical.jpg" alt="Alex Sheppert in a white coat in a sunlit clinic corridor" width="933" height="1400" fetchpriority="high" decoding="sync" />
+				</picture>
 			</div>
 			<svg class="scale" viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true">
 				<circle r="254" stroke-width=".75" opacity=".48"/>
@@ -232,23 +235,31 @@
 				<figure class="stage">
 					<div class="stage__frame">
 						<div class="stage__print" class:is-close={stageView === 'close'}>
-							<img
-								src="/assets/img/klas-hlth-2026-wide.jpg"
-								alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award"
-								width="1600"
-								height="1200"
-								decoding="sync"
-								aria-hidden={stageView === 'close' ? 'true' : undefined}
-							/>
-							<img
-								class="stage__close"
-								src="/assets/img/klas-hlth-2026-close.jpg"
-								alt="Close-up of Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
-								width="1600"
-								height="1200"
-								decoding="async"
-								aria-hidden={stageView === 'wide' ? 'true' : undefined}
-							/>
+							<picture>
+								<source type="image/webp" srcset="/assets/img/klas-hlth-2026-wide-800.webp 800w, /assets/img/klas-hlth-2026-wide-1200.webp 1200w, /assets/img/klas-hlth-2026-wide-1600.webp 1600w" sizes="(max-width: 900px) 88vw, min(47vw, 780px)" />
+								<img
+									src="/assets/img/klas-hlth-2026-wide.jpg"
+									alt="Alex Sheppert on the HLTH Insights Stage accepting the 2026 KLAS Emerging Solutions Top 20 award"
+									width="1600"
+									height="1200"
+									loading="lazy"
+									decoding="sync"
+									aria-hidden={stageView === 'close' ? 'true' : undefined}
+								/>
+							</picture>
+							<picture>
+								<source type="image/webp" srcset="/assets/img/klas-hlth-2026-close-800.webp 800w, /assets/img/klas-hlth-2026-close-1200.webp 1200w, /assets/img/klas-hlth-2026-close-1600.webp 1600w" sizes="(max-width: 900px) 88vw, min(47vw, 780px)" />
+								<img
+									class="stage__close"
+									src="/assets/img/klas-hlth-2026-close.jpg"
+									alt="Close-up of Alex Sheppert holding the 2026 KLAS Emerging Solutions Top 20 award on the HLTH Insights Stage"
+									width="1600"
+									height="1200"
+									loading="lazy"
+									decoding="async"
+									aria-hidden={stageView === 'wide' ? 'true' : undefined}
+								/>
+							</picture>
 						</div>
 					</div>
 
