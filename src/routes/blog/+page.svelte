@@ -26,7 +26,7 @@
 		<h2 id="recent-writings" class="writing__label">Recent Writings</h2>
 
 		<a class="lead ruled-row" href="https://www.forbes.com/councils/forbestechcouncil/2026/02/25/taste-the-most-valuable-skill-in-the-new-world-ai-economy/" target="_blank" rel="noopener noreferrer">
-			<article class="lead__grid">
+			<div class="lead__grid">
 				<div class="lead__meta">
 					<p>Forbes Technology Council</p>
 					<p>Feb 25, 2026</p>
@@ -36,7 +36,7 @@
 					<p>Forbes Technology Council piece arguing that as AI commoditizes execution, judgment and taste — knowing what is worth building — become the scarce, defining skill.</p>
 					<span class="tlink tlink--out">Read on Forbes</span>
 				</div>
-			</article>
+			</div>
 		</a>
 
 		<div class="ledger essays">

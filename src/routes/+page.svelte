@@ -345,31 +345,31 @@
 				target="_blank"
 				rel="noopener noreferrer"
 			>
-				<article>
+				<div>
 					<p class="essay__meta"><span>Forbes</span><span>Feb 25, 2026</span></p>
 					<h3>Taste: The Most Valuable Skill In The New World AI Economy</h3>
 					<p class="essay__dek">As AI commoditizes execution, judgment and taste — knowing what is worth building — become the scarce, defining skill.</p>
 					<span class="essay__go">Read on Forbes</span>
-				</article>
+				</div>
 			</a>
 
 			<div class="writing__side">
 				<a class="essay ruled-row" href="https://x.com/alexsheppert/status/1944538619924070721" target="_blank" rel="noopener noreferrer">
-					<article>
+					<div>
 						<p class="essay__meta"><span>AI Philosophy</span><span>Jul 13, 2025</span></p>
 						<h3>On Artificial Intelligence and Sentience</h3>
 						<p class="essay__dek">Where consciousness and sentience might diverge in AI, and why the distinction matters.</p>
 						<span class="essay__go">Read on X</span>
-					</article>
+					</div>
 				</a>
 
 				<a class="essay ruled-row" href="https://x.com/alexsheppert/status/1951012784139010223" target="_blank" rel="noopener noreferrer">
-					<article>
+					<div>
 						<p class="essay__meta"><span>Healthcare AI</span><span>Jul 31, 2025</span></p>
 						<h3>The Silent AI Arms Race Between Insurance Companies and Doctors</h3>
 						<p class="essay__dek">How AI is being deployed by insurers and clinicians around documentation, coding, and reimbursement.</p>
 						<span class="essay__go">Read on X</span>
-					</article>
+					</div>
 				</a>
 			</div>
 		</div>

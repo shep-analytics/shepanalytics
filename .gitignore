@@ -1,7 +1,8 @@
-node_modules/
+node_modules
 dist/
 .vite/
 .svelte-kit/
+.eval/
 .vercel/
 
 .DS_Store
