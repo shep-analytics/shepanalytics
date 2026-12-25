@@ -97,7 +97,10 @@
 				<h2 id="downloads-links" class="chapter-title">Downloads &amp; Links</h2>
 			</div>
 			<div class="chapter-body downloads">
-				<img class="downloads__thumb" src="/assets/img/headshot.jpg" alt="Alex Sheppert headshot" width="702" height="602" loading="lazy" decoding="async" />
+				<picture>
+					<source type="image/webp" srcset="/assets/img/headshot-264.webp 264w, /assets/img/headshot-396.webp 396w" sizes="132px" />
+					<img class="downloads__thumb" src="/assets/img/headshot.jpg" alt="Alex Sheppert headshot" width="702" height="602" loading="lazy" decoding="async" />
+				</picture>
 				<ul class="cite-list">
 					<li><a href="/assets/img/headshot.jpg" target="_blank" rel="noopener noreferrer">Headshot</a> — high-res headshot available on request</li>
 					<li><a href="/assets/img/klas-hlth-2026-wide.jpg" download>Press photo</a> — HLTH USA 2026, KLAS award (1600×1200 JPEG)</li>
@@ -186,6 +189,8 @@
 
 	.downloads__thumb {
 		width: 132px;
+		/* The original's ratio: resized variants round to whole pixels. */
+		aspect-ratio: 702 / 602;
 	}
 
 	.email-line {
